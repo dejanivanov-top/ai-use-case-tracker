@@ -1,0 +1,20 @@
+import { Navigate, Outlet, useLocation } from 'react-router-dom'
+import { useAuth } from './AuthProvider'
+
+// Wrap pages that need a login. Logged-out visitors are sent to /login.
+export function RequireAuth() {
+  const { session, loading } = useAuth()
+  const location = useLocation()
+
+  if (loading) return <p className="p-8 text-gray-500">Loading…</p>
+  if (!session) return <Navigate to="/login" replace state={{ from: location.pathname }} />
+  return <Outlet />
+}
+
+// Pages like /login and /signup: if you are already logged in, go to the app.
+export function RedirectIfLoggedIn() {
+  const { session, loading } = useAuth()
+  if (loading) return <p className="p-8 text-gray-500">Loading…</p>
+  if (session) return <Navigate to="/" replace />
+  return <Outlet />
+}
