@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
 import { ErrorMessage, buttonClass, inputClass } from '../components/AuthCard'
@@ -35,6 +35,7 @@ export default function UseCaseForm() {
   const [newFile, setNewFile] = useState(null)
   const [previewUrl, setPreviewUrl] = useState(null)
   const [removeImage, setRemoveImage] = useState(false)
+  const fileInput = useRef(null)
 
   // A newly chosen file only exists in the browser until saved; previewUrl shows it.
   function chooseFile(file) {
@@ -82,19 +83,34 @@ export default function UseCaseForm() {
     return (e) => setForm((f) => ({ ...f, [field]: e.target.value }))
   }
 
-  function handleFile(e) {
-    const file = e.target.files[0]
-    if (!file) return chooseFile(null)
+  // Used by both ways of adding a screenshot: choosing a file and pasting.
+  function takeImage(file) {
     const problem = checkImage(file)
+    if (fileInput.current) fileInput.current.value = ''
     if (problem) {
       setError(problem)
-      e.target.value = ''
       chooseFile(null)
       return
     }
     setError('')
     chooseFile(file)
     setRemoveImage(false)
+  }
+
+  function handleFile(e) {
+    const file = e.target.files[0]
+    if (file) takeImage(file)
+  }
+
+  // Ctrl+V anywhere in the form. Text pasted into a text field stays text;
+  // only an image on the clipboard becomes the screenshot.
+  function handlePaste(e) {
+    const image = [...e.clipboardData.files].find((f) => f.type.startsWith('image/'))
+    if (!image) return
+    const inTextField = ['INPUT', 'TEXTAREA'].includes(e.target.tagName) && e.target.type !== 'file'
+    if (inTextField && e.clipboardData.getData('text/plain')) return
+    e.preventDefault()
+    takeImage(image)
   }
 
   // Runs after the use case itself is saved (a new file needs the use case id
@@ -179,7 +195,7 @@ export default function UseCaseForm() {
       {isEdit && !review ? (
         <ErrorMessage>{error}</ErrorMessage>
       ) : (
-        <form onSubmit={handleSubmit} className="space-y-4 rounded-lg border border-gray-200 bg-white p-6">
+        <form onSubmit={handleSubmit} onPaste={handlePaste} className="space-y-4 rounded-lg border border-gray-200 bg-white p-6">
           <label className="block text-sm font-medium">
             Title
             <input type="text" required maxLength={150} className={inputClass}
@@ -214,8 +230,20 @@ export default function UseCaseForm() {
             Screenshot (optional)
             <div className="mt-1 flex flex-wrap items-center gap-3">
               <ImageThumb url={newFile ? previewUrl : removeImage ? null : imageUrl} size="h-20 w-28" />
-              <input type="file" accept="image/png,image/jpeg,image/webp" onChange={handleFile}
-                aria-label="Screenshot" className="text-sm font-normal" />
+              <div className="space-y-2">
+                <input ref={fileInput} type="file" accept="image/png,image/jpeg,image/webp" onChange={handleFile}
+                  aria-label="Screenshot" className="block text-sm font-normal" />
+                {/* Clicking this box puts the focus in the form, so Ctrl+V lands here. */}
+                <div tabIndex={0} role="button" aria-label="Paste a screenshot here with Ctrl+V"
+                  className="cursor-text rounded border border-dashed border-gray-300 px-3 py-2 text-sm font-normal text-gray-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                  …or click here and press <kbd className="rounded border border-gray-300 bg-gray-50 px-1">Ctrl</kbd>+<kbd className="rounded border border-gray-300 bg-gray-50 px-1">V</kbd> to paste a screenshot
+                </div>
+              </div>
+              {newFile && (
+                <button type="button" onClick={() => chooseFile(null)} className="text-gray-600 hover:underline">
+                  Don't use this image
+                </button>
+              )}
               {imagePath && !newFile && !removeImage && (
                 <button type="button" onClick={() => setRemoveImage(true)} className="text-red-600 hover:underline">
                   Remove screenshot
@@ -232,6 +260,7 @@ export default function UseCaseForm() {
             )}
             <p className="mt-1 text-xs font-normal text-gray-500">
               One image, PNG, JPEG or WebP, up to {MAX_IMAGE_MB} MB. Only you and managers can see it.
+              {newFile && ' The new image is uploaded when you save.'}
             </p>
           </div>
           {!isEdit && (
