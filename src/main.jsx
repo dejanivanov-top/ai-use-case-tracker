@@ -5,6 +5,7 @@ import './index.css'
 import { AuthProvider } from './auth/AuthProvider'
 import { RedirectIfLoggedIn, RequireAuth, RequireManager } from './auth/RequireAuth'
 import Layout from './components/Layout'
+import Dashboard from './pages/Dashboard'
 import Login from './pages/Login'
 import MyUseCases from './pages/MyUseCases'
 import Review from './pages/Review'
@@ -30,6 +31,7 @@ createRoot(document.getElementById('root')).render(
               {/* Managers only */}
               <Route element={<RequireManager />}>
                 <Route path="/review" element={<Review />} />
+                <Route path="/dashboard" element={<Dashboard />} />
               </Route>
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />

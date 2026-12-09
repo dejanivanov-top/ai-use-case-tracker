@@ -131,7 +131,11 @@ npm install
 npm run dev
 ```
 
-Then open http://localhost:5173. `npm run build` checks that the app builds the way Netlify will build it.
+Then open http://localhost:5173. `npm run build` checks that the app builds the way Netlify will build it. `npm test` runs the dashboard calculation tests.
+
+## Custom skills
+
+- `.claude/skills/new-dashboard-card/SKILL.md`: how to add a number to the manager Dashboard (calculation in `src/lib/dashboard.js` with a test, card in `src/components/dashboard/`, only In use counts toward hours, check against SQL). All four dashboard cards were built with it. Use it for every new dashboard number.
 
 ## Build order
 
