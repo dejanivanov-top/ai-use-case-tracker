@@ -3,30 +3,41 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
 import { ErrorMessage } from '../components/AuthCard'
 import CategoryBadge from '../components/CategoryBadge'
+import ImageThumb from '../components/ImageThumb'
 import StatusBadge from '../components/StatusBadge'
+import { deleteImage, signedUrls } from '../lib/images'
 import { supabase } from '../lib/supabase'
 
 export default function MyUseCases() {
   const { user, profile } = useAuth()
   const [useCases, setUseCases] = useState(null)
   const [error, setError] = useState('')
+  const [imageUrls, setImageUrls] = useState({})
 
   useEffect(() => {
     // Only this user's own rows. (Managers can read everyone's, so we filter here too.)
     supabase
       .from('use_cases')
-      .select('id, title, ai_tool, category, hours_saved_per_week, status, manager_comment, created_at')
+      .select('id, title, ai_tool, category, hours_saved_per_week, status, manager_comment, image_path, created_at')
       .eq('user_id', user.id)
       .order('created_at', { ascending: false })
       .then(({ data, error }) => {
-        if (error) setError(error.message)
-        else setUseCases(data)
+        if (error) return setError(error.message)
+        setUseCases(data)
+        signedUrls(data.map((u) => u.image_path)).then(setImageUrls).catch(() => {})
       })
   }, [user.id])
 
   async function handleDelete(useCase) {
     if (!window.confirm(`Delete "${useCase.title}"? This cannot be undone.`)) return
     setError('')
+    // Delete the screenshot file first. The database cannot delete storage files itself.
+    try {
+      await deleteImage(useCase.image_path)
+    } catch (e) {
+      setError('Could not delete the screenshot: ' + e.message)
+      return
+    }
     const { error } = await supabase.from('use_cases').delete().eq('id', useCase.id)
     if (error) {
       setError('Could not delete: ' + error.message)
@@ -80,12 +91,17 @@ export default function MyUseCases() {
               {useCases.map((u) => (
                 <tr key={u.id} className="align-top">
                   <td className="px-4 py-3">
-                    <div className="font-medium">{u.title}</div>
-                    {u.manager_comment && (
-                      <div className="mt-1 text-gray-600">
-                        <span className="font-medium">Manager:</span> {u.manager_comment}
+                    <div className="flex items-start gap-3">
+                      <ImageThumb url={imageUrls[u.image_path]} />
+                      <div>
+                        <div className="font-medium">{u.title}</div>
+                        {u.manager_comment && (
+                          <div className="mt-1 text-gray-600">
+                            <span className="font-medium">Manager:</span> {u.manager_comment}
+                          </div>
+                        )}
                       </div>
-                    )}
+                    </div>
                   </td>
                   <td className="px-4 py-3">{u.ai_tool}</td>
                   <td className="px-4 py-3"><CategoryBadge category={u.category} /></td>

@@ -90,6 +90,7 @@ Three tables in Supabase. Columns may be added, but these names stay as they are
 | created_at | timestamptz | Default now() |
 | updated_at | timestamptz | Updated on every change |
 | category | text | Stretch goal. Writing, Analysis, Customer support, Coding, Research, Automation or Other. Filled in by AI, nobody types it |
+| image_path | text | Stretch goal. Path of the one screenshot in the `use-case-images` bucket, empty when there is none |
 
 A profile row is created automatically by a trigger when someone signs up, using the full name and department sent with the sign-up.
 
@@ -105,6 +106,7 @@ The security rules live in the database, not in the frontend. Hiding a button is
 - All logged-in users can read departments. Logged-out visitors can read them too, because the sign-up form needs the list before the user has an account. Nobody can change departments from the app.
 - The frontend uses only the Supabase anon (publishable) key. The `service_role` key never goes into the frontend code, the repository or Netlify.
 - Nobody sets `category` from the app, not even a manager: the guard trigger refuses it and clears it when the title or problem changes. Only the Edge Function writes it, using the project secret key that Supabase gives Edge Functions.
+- Screenshots (stretch goal) live in the PRIVATE storage bucket `use-case-images` (PNG, JPEG or WebP, 5 MB max, set on the bucket). Each file is `<author id>/<use case id>/<random name>`. Storage policies: the author uploads (only for their own use case), views and deletes their own files; managers view all but cannot upload or delete; nobody else sees anything. The guard trigger only accepts an `image_path` that is an uploaded file in that use case's folder, and managers cannot change it on other people's use cases. The app shows images through signed URLs that expire after 1 hour.
 - The Anthropic API key is stored only as a Supabase Edge Function secret (`ANTHROPIC_API_KEY`), never in the frontend, the repository or Netlify.
 
 ### Required security tests
@@ -114,7 +116,7 @@ Log in as an employee and try to:
 
 Both must fail. Repeat the checks after every change to the database rules.
 
-`supabase/tests/security_checks.sql` runs these and fourteen more checks in the Supabase SQL editor and shows a PASS/FAIL table. It undoes every change it tries. Every row must say PASS.
+`supabase/tests/security_checks.sql` runs these and twenty-four more checks (17-26 cover screenshots) in the Supabase SQL editor and shows a PASS/FAIL table. It undoes every change it tries. Every row must say PASS.
 
 ## Where things live
 
@@ -128,6 +130,7 @@ Both must fail. Repeat the checks after every change to the database rules.
 - `public/_redirects` (`/* /index.html 200`): tells Netlify to send every URL to the app, so refreshing a page doesn't give a 404.
 - `netlify.toml`: Netlify build settings (`npm run build`, publish `dist`, Node 22).
 - `supabase/functions/categorize-use-case/`: the Edge Function that asks Claude for a category (stretch goal). `supabase/config.toml` turns off its login check, because the database calls it with a shared secret instead.
+- `src/lib/images.js` (upload, delete, signed URLs) and `src/lib/imageRules.js` (type and size check, file path, tested): screenshots. `src/components/ImageThumb.jsx` shows one.
 - `supabase/scripts/categorize_all.sql`: asks for a category for every use case that has none (run after setup, or to retry).
 
 ## Deployment checklist (from the class)
@@ -187,3 +190,11 @@ Setup, once:
 3. Supabase > Edge Functions > Secrets: add `ANTHROPIC_API_KEY` (the key) and `CATEGORIZE_WEBHOOK_SECRET` (the result of `select decrypted_secret from vault.decrypted_secrets where name = 'categorize_webhook_secret';`).
 4. Deploy the function with its login check off (`verify_jwt = false`).
 5. Run `supabase/scripts/categorize_all.sql` to categorize the existing use cases, then `security_checks.sql` (all PASS).
+
+## Stretch goal: screenshot attachment
+
+Optional and ungraded. An employee can attach one screenshot to a use case on the New/Edit form; it shows as a thumbnail on My use cases and Review.
+
+Setup, once: run `supabase/migrations/20261209220000_use_case_images.sql` in the SQL editor (it creates the bucket, the storage policies and the `image_path` column), then `security_checks.sql` (all PASS). Run the migration before merging the app change, because the app reads `image_path`.
+
+Replacing uploads the new file, saves it on the use case, then deletes the old file. Deleting a use case deletes its file first (from the app, because Supabase does not let SQL delete storage files).

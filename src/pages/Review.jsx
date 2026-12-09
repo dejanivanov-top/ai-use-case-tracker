@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
 import { ErrorMessage, inputClass } from '../components/AuthCard'
 import CategoryBadge from '../components/CategoryBadge'
+import ImageThumb from '../components/ImageThumb'
 import StatusBadge from '../components/StatusBadge'
 import { CATEGORIES, STATUSES } from '../lib/constants'
+import { signedUrls } from '../lib/images'
 import { supabase } from '../lib/supabase'
 
 // Manager only: every use case from every employee, with filters,
@@ -14,6 +16,7 @@ export default function Review() {
   const [departmentFilter, setDepartmentFilter] = useState('')
   const [categoryFilter, setCategoryFilter] = useState('')
   const [error, setError] = useState('')
+  const [imageUrls, setImageUrls] = useState({})
 
   useEffect(() => {
     supabase.from('departments').select('id, name').order('name')
@@ -23,7 +26,7 @@ export default function Review() {
   useEffect(() => {
     let query = supabase
       .from('use_cases')
-      .select(`id, title, problem, ai_tool, category, hours_saved_per_week, status, manager_comment, created_at,
+      .select(`id, title, problem, ai_tool, category, hours_saved_per_week, status, manager_comment, image_path, created_at,
                author:profiles(full_name), department:departments(name)`)
       .order('created_at', { ascending: false })
     if (statusFilter) query = query.eq('status', statusFilter)
@@ -34,6 +37,7 @@ export default function Review() {
       else {
         setError('')
         setUseCases(data)
+        signedUrls(data.map((u) => u.image_path)).then(setImageUrls).catch(() => {})
       }
     })
   }, [statusFilter, departmentFilter, categoryFilter])
@@ -84,13 +88,13 @@ export default function Review() {
       )}
 
       <ul className="space-y-4">
-        {useCases?.map((u) => <ReviewItem key={u.id} useCase={u} onSaved={handleSaved} />)}
+        {useCases?.map((u) => <ReviewItem key={u.id} useCase={u} imageUrl={imageUrls[u.image_path]} onSaved={handleSaved} />)}
       </ul>
     </div>
   )
 }
 
-function ReviewItem({ useCase, onSaved }) {
+function ReviewItem({ useCase, imageUrl, onSaved }) {
   const [status, setStatus] = useState(useCase.status)
   const [comment, setComment] = useState(useCase.manager_comment ?? '')
   const [busy, setBusy] = useState(false)
@@ -131,7 +135,10 @@ function ReviewItem({ useCase, onSaved }) {
           <StatusBadge status={useCase.status} />
         </div>
       </div>
-      <p className="mt-3 whitespace-pre-line text-sm text-gray-800">{useCase.problem}</p>
+      <div className="mt-3 flex items-start gap-4">
+        <p className="flex-1 whitespace-pre-line text-sm text-gray-800">{useCase.problem}</p>
+        <ImageThumb url={imageUrl} size="h-24 w-32" />
+      </div>
 
       <div className="mt-4 flex flex-wrap items-end gap-3 border-t border-gray-100 pt-4">
         <label className="text-sm font-medium">

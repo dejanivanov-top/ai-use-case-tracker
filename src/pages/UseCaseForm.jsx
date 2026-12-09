@@ -2,8 +2,11 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
 import { ErrorMessage, buttonClass, inputClass } from '../components/AuthCard'
+import ImageThumb from '../components/ImageThumb'
 import StatusBadge from '../components/StatusBadge'
 import { AI_TOOLS } from '../lib/constants'
+import { checkImage, MAX_IMAGE_MB } from '../lib/imageRules'
+import { deleteImage, signedUrls, uploadImage } from '../lib/images'
 import { supabase } from '../lib/supabase'
 
 // Used for both "New use case" (/use-cases/new) and "Edit" (/use-cases/:id/edit).
@@ -26,6 +29,20 @@ export default function UseCaseForm() {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
+  // Screenshot: the saved file, a newly chosen file, or "remove it on save".
+  const [imagePath, setImagePath] = useState(null)
+  const [imageUrl, setImageUrl] = useState(null)
+  const [newFile, setNewFile] = useState(null)
+  const [previewUrl, setPreviewUrl] = useState(null)
+  const [removeImage, setRemoveImage] = useState(false)
+
+  // A newly chosen file only exists in the browser until saved; previewUrl shows it.
+  function chooseFile(file) {
+    if (previewUrl) URL.revokeObjectURL(previewUrl)
+    setNewFile(file)
+    setPreviewUrl(file ? URL.createObjectURL(file) : null)
+  }
+
   useEffect(() => {
     supabase.from('departments').select('id, name').order('name')
       .then(({ data }) => setDepartments(data ?? []))
@@ -43,7 +60,7 @@ export default function UseCaseForm() {
     if (!isEdit) return
     supabase
       .from('use_cases')
-      .select('title, problem, ai_tool, department_id, hours_saved_per_week, status, manager_comment')
+      .select('title, problem, ai_tool, department_id, hours_saved_per_week, status, manager_comment, image_path')
       .eq('id', id)
       .eq('user_id', user.id)
       .maybeSingle()
@@ -51,14 +68,53 @@ export default function UseCaseForm() {
         setLoading(false)
         if (error) return setError(error.message)
         if (!data) return setError('This use case does not exist or is not yours.')
-        const { status, manager_comment, ...fields } = data
+        const { status, manager_comment, image_path, ...fields } = data
         setForm({ ...fields, hours_saved_per_week: String(fields.hours_saved_per_week) })
         setReview({ status, manager_comment })
+        setImagePath(image_path)
+        if (image_path) {
+          signedUrls([image_path]).then((urls) => setImageUrl(urls[image_path])).catch(() => {})
+        }
       })
   }, [isEdit, id, user.id])
 
   function update(field) {
     return (e) => setForm((f) => ({ ...f, [field]: e.target.value }))
+  }
+
+  function handleFile(e) {
+    const file = e.target.files[0]
+    if (!file) return chooseFile(null)
+    const problem = checkImage(file)
+    if (problem) {
+      setError(problem)
+      e.target.value = ''
+      chooseFile(null)
+      return
+    }
+    setError('')
+    chooseFile(file)
+    setRemoveImage(false)
+  }
+
+  // Runs after the use case itself is saved (a new file needs the use case id
+  // for its folder). Upload the new file first, then point the use case at it,
+  // then delete the old file. If anything fails, the old screenshot stays.
+  async function saveImage(useCaseId) {
+    if (newFile) {
+      const path = await uploadImage(user.id, useCaseId, newFile)
+      const { error } = await supabase.from('use_cases').update({ image_path: path }).eq('id', useCaseId)
+      if (error) {
+        await deleteImage(path).catch(() => {})
+        throw error
+      }
+      // A leftover old file would be harmless, so a failure here is ignored.
+      await deleteImage(imagePath).catch(() => {})
+    } else if (removeImage && imagePath) {
+      const { error } = await supabase.from('use_cases').update({ image_path: null }).eq('id', useCaseId)
+      if (error) throw error
+      await deleteImage(imagePath).catch(() => {})
+    }
   }
 
   async function handleSubmit(e) {
@@ -78,14 +134,24 @@ export default function UseCaseForm() {
       hours_saved_per_week: hours,
     }
     setBusy(true)
-    const { error } = isEdit
-      ? await supabase.from('use_cases').update(fields).eq('id', id)
-      : await supabase.from('use_cases').insert({ ...fields, user_id: user.id })
-    setBusy(false)
+    const { data, error } = isEdit
+      ? await supabase.from('use_cases').update(fields).eq('id', id).select('id').single()
+      : await supabase.from('use_cases').insert({ ...fields, user_id: user.id }).select('id').single()
     if (error) {
+      setBusy(false)
       setError('Could not save: ' + error.message)
       return
     }
+    try {
+      await saveImage(data.id)
+    } catch (e) {
+      setBusy(false)
+      setError('The use case was saved, but the screenshot could not be saved: ' + e.message)
+      // A new use case now exists: continue on its edit page.
+      if (!isEdit) navigate(`/use-cases/${data.id}/edit`, { replace: true })
+      return
+    }
+    setBusy(false)
     navigate('/', { replace: true })
   }
 
@@ -143,6 +209,30 @@ export default function UseCaseForm() {
               <input type="number" required min="0" step="0.5" className={inputClass}
                 value={form.hours_saved_per_week} onChange={update('hours_saved_per_week')} />
             </label>
+          </div>
+          <div className="text-sm font-medium">
+            Screenshot (optional)
+            <div className="mt-1 flex flex-wrap items-center gap-3">
+              <ImageThumb url={newFile ? previewUrl : removeImage ? null : imageUrl} size="h-20 w-28" />
+              <input type="file" accept="image/png,image/jpeg,image/webp" onChange={handleFile}
+                aria-label="Screenshot" className="text-sm font-normal" />
+              {imagePath && !newFile && !removeImage && (
+                <button type="button" onClick={() => setRemoveImage(true)} className="text-red-600 hover:underline">
+                  Remove screenshot
+                </button>
+              )}
+            </div>
+            {removeImage && (
+              <p className="mt-1 font-normal text-gray-600">
+                The screenshot will be removed when you save.{' '}
+                <button type="button" onClick={() => setRemoveImage(false)} className="text-indigo-600 hover:underline">
+                  Keep it
+                </button>
+              </p>
+            )}
+            <p className="mt-1 text-xs font-normal text-gray-500">
+              One image, PNG, JPEG or WebP, up to {MAX_IMAGE_MB} MB. Only you and managers can see it.
+            </p>
           </div>
           {!isEdit && (
             <p className="text-sm text-gray-500">New use cases start with status <strong>Idea</strong>. A manager reviews them.</p>
