@@ -1,7 +1,7 @@
 // Calculations for the manager Dashboard.
 // See .claude/skills/new-dashboard-card/SKILL.md for how to add a new one.
 
-import { STATUSES } from './constants.js'
+import { AI_TOOLS, STATUSES } from './constants.js'
 
 // Only use cases with this status count toward hours saved.
 export const IN_USE = 'In use'
@@ -43,5 +43,12 @@ export function hoursByDepartment(useCases, departments) {
       label: d.name,
       value: round1(active.filter((u) => u.department?.name === d.name).reduce((sum, u) => sum + hours(u), 0)),
     })),
+  )
+}
+
+// Most used AI tools: number of use cases per tool (every tool, also 0).
+export function mostUsedTools(useCases) {
+  return largestFirst(
+    AI_TOOLS.map((tool) => ({ label: tool, value: useCases.filter((u) => u.ai_tool === tool).length })),
   )
 }
