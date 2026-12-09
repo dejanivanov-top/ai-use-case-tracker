@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { ErrorMessage, inputClass } from '../components/AuthCard'
+import CategoryBadge from '../components/CategoryBadge'
 import StatusBadge from '../components/StatusBadge'
-import { STATUSES } from '../lib/constants'
+import { CATEGORIES, STATUSES } from '../lib/constants'
 import { supabase } from '../lib/supabase'
 
 // Manager only: every use case from every employee, with filters,
@@ -11,6 +12,7 @@ export default function Review() {
   const [departments, setDepartments] = useState([])
   const [statusFilter, setStatusFilter] = useState('')
   const [departmentFilter, setDepartmentFilter] = useState('')
+  const [categoryFilter, setCategoryFilter] = useState('')
   const [error, setError] = useState('')
 
   useEffect(() => {
@@ -21,11 +23,12 @@ export default function Review() {
   useEffect(() => {
     let query = supabase
       .from('use_cases')
-      .select(`id, title, problem, ai_tool, hours_saved_per_week, status, manager_comment, created_at,
+      .select(`id, title, problem, ai_tool, category, hours_saved_per_week, status, manager_comment, created_at,
                author:profiles(full_name), department:departments(name)`)
       .order('created_at', { ascending: false })
     if (statusFilter) query = query.eq('status', statusFilter)
     if (departmentFilter) query = query.eq('department_id', departmentFilter)
+    if (categoryFilter) query = query.eq('category', categoryFilter)
     query.then(({ data, error }) => {
       if (error) setError(error.message)
       else {
@@ -33,7 +36,7 @@ export default function Review() {
         setUseCases(data)
       }
     })
-  }, [statusFilter, departmentFilter])
+  }, [statusFilter, departmentFilter, categoryFilter])
 
   function handleSaved(updated) {
     setUseCases((list) => list.map((u) => (u.id === updated.id ? { ...u, ...updated } : u)))
@@ -56,6 +59,13 @@ export default function Review() {
           <select className={inputClass} value={departmentFilter} onChange={(e) => setDepartmentFilter(e.target.value)}>
             <option value="">All departments</option>
             {departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+          </select>
+        </label>
+        <label className="text-sm font-medium">
+          Category
+          <select className={inputClass} value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)}>
+            <option value="">All categories</option>
+            {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
         </label>
         {useCases && (
@@ -116,7 +126,10 @@ function ReviewItem({ useCase, onSaved }) {
             {new Date(useCase.created_at).toLocaleDateString()}
           </p>
         </div>
-        <StatusBadge status={useCase.status} />
+        <div className="flex items-center gap-2">
+          <CategoryBadge category={useCase.category} />
+          <StatusBadge status={useCase.status} />
+        </div>
       </div>
       <p className="mt-3 whitespace-pre-line text-sm text-gray-800">{useCase.problem}</p>
 

@@ -1,0 +1,6 @@
+# Settings the Supabase CLI uses when deploying Edge Functions.
+
+[functions.categorize-use-case]
+# The function is called by the database, not by logged-in users, so it does
+# not check a user login. It checks the x-webhook-secret header instead.
+verify_jwt = false

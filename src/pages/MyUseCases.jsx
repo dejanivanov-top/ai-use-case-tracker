@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
 import { ErrorMessage } from '../components/AuthCard'
+import CategoryBadge from '../components/CategoryBadge'
 import StatusBadge from '../components/StatusBadge'
 import { supabase } from '../lib/supabase'
 
@@ -14,7 +15,7 @@ export default function MyUseCases() {
     // Only this user's own rows. (Managers can read everyone's, so we filter here too.)
     supabase
       .from('use_cases')
-      .select('id, title, ai_tool, hours_saved_per_week, status, manager_comment, created_at')
+      .select('id, title, ai_tool, category, hours_saved_per_week, status, manager_comment, created_at')
       .eq('user_id', user.id)
       .order('created_at', { ascending: false })
       .then(({ data, error }) => {
@@ -69,6 +70,7 @@ export default function MyUseCases() {
               <tr>
                 <th className="px-4 py-3 font-medium">Title</th>
                 <th className="px-4 py-3 font-medium">AI tool</th>
+                <th className="px-4 py-3 font-medium">Category</th>
                 <th className="px-4 py-3 text-right font-medium">Hours saved / week</th>
                 <th className="px-4 py-3 font-medium">Status</th>
                 <th className="px-4 py-3"><span className="sr-only">Actions</span></th>
@@ -86,6 +88,7 @@ export default function MyUseCases() {
                     )}
                   </td>
                   <td className="px-4 py-3">{u.ai_tool}</td>
+                  <td className="px-4 py-3"><CategoryBadge category={u.category} /></td>
                   <td className="px-4 py-3 text-right tabular-nums">{Number(u.hours_saved_per_week)}</td>
                   <td className="px-4 py-3"><StatusBadge status={u.status} /></td>
                   <td className="whitespace-nowrap px-4 py-3 text-right">

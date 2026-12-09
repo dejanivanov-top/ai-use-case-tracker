@@ -7,7 +7,7 @@ A small web app for a class project. Employees log how they use AI at work, a ma
 - **Database and sign-in:** Supabase project `ai-use-case-tracker` (free plan, Frankfurt region). Sign-in with email and password through Supabase Auth. Email confirmation is turned off.
 - **Hosting:** Netlify, deployed from the GitHub repository `dejanivanov-top/ai-use-case-tracker` (branch `main`).
 - **Protecting status, manager_comment and role:** a guard trigger in the database (see Security).
-- **Cost:** everything runs on free tiers (Supabase, Netlify, GitHub).
+- **Cost:** everything runs on free tiers (Supabase, Netlify, GitHub), except the optional AI category (stretch goal), which pays the Anthropic API per use case (well under a cent each).
 - **Frontend:** Vite + React + `@supabase/supabase-js`, styled with Tailwind CSS.
 - **Sign-up form:** asks for email, password, full name and department; name and department are saved to the user's profile.
 
@@ -89,6 +89,7 @@ Three tables in Supabase. Columns may be added, but these names stay as they are
 | manager_comment | text | Optional, written by the manager |
 | created_at | timestamptz | Default now() |
 | updated_at | timestamptz | Updated on every change |
+| category | text | Stretch goal. Writing, Analysis, Customer support, Coding, Research, Automation or Other. Filled in by AI, nobody types it |
 
 A profile row is created automatically by a trigger when someone signs up, using the full name and department sent with the sign-up.
 
@@ -103,6 +104,8 @@ The security rules live in the database, not in the frontend. Hiding a button is
 - Users cannot change their own role. New profiles always get role `employee`; the same kind of guard trigger on `profiles` blocks role changes from the app.
 - All logged-in users can read departments. Logged-out visitors can read them too, because the sign-up form needs the list before the user has an account. Nobody can change departments from the app.
 - The frontend uses only the Supabase anon (publishable) key. The `service_role` key never goes into the frontend code, the repository or Netlify.
+- Nobody sets `category` from the app, not even a manager: the guard trigger refuses it and clears it when the title or problem changes. Only the Edge Function writes it, using the project secret key that Supabase gives Edge Functions.
+- The Anthropic API key is stored only as a Supabase Edge Function secret (`ANTHROPIC_API_KEY`), never in the frontend, the repository or Netlify.
 
 ### Required security tests
 Log in as an employee and try to:
@@ -111,7 +114,7 @@ Log in as an employee and try to:
 
 Both must fail. Repeat the checks after every change to the database rules.
 
-`supabase/tests/security_checks.sql` runs these and ten more checks in the Supabase SQL editor and shows a PASS/FAIL table. It undoes every change it tries. Every row must say PASS.
+`supabase/tests/security_checks.sql` runs these and fourteen more checks in the Supabase SQL editor and shows a PASS/FAIL table. It undoes every change it tries. Every row must say PASS.
 
 ## Where things live
 
@@ -124,6 +127,8 @@ Both must fail. Repeat the checks after every change to the database rules.
 - `src/pages/`: one file per page. `src/components/`: shared pieces such as the header/footer `Layout`.
 - `public/_redirects` (`/* /index.html 200`): tells Netlify to send every URL to the app, so refreshing a page doesn't give a 404.
 - `netlify.toml`: Netlify build settings (`npm run build`, publish `dist`, Node 22).
+- `supabase/functions/categorize-use-case/`: the Edge Function that asks Claude for a category (stretch goal). `supabase/config.toml` turns off its login check, because the database calls it with a shared secret instead.
+- `supabase/scripts/categorize_all.sql`: asks for a category for every use case that has none (run after setup, or to retry).
 
 ## Deployment checklist (from the class)
 
@@ -169,3 +174,16 @@ Then open http://localhost:5173. `npm run build` checks that the app builds the 
 - Never commit secrets. `.env*` files are ignored by git.
 - Keep it small: build only what the spec asks for.
 - Update this file when a decision changes.
+
+## Stretch goal: AI category
+
+Optional and ungraded. Each use case gets a category chosen by Claude.
+
+How it works: saving a use case (new, or title/problem changed) fires a database trigger, which sends the id, title and problem to the Edge Function `categorize-use-case` in the background (pg_net). The request carries a shared secret that lives in Supabase Vault (`categorize_webhook_secret`) and in the Edge Function secrets (`CATEGORIZE_WEBHOOK_SECRET`). The function asks Claude (`claude-opus-5-5`, low effort, answer limited to the seven categories) and writes the category back. Until then the app shows "Categorizing…".
+
+Setup, once:
+1. Run `supabase/migrations/20261209210000_auto_category.sql` in the SQL editor.
+2. Create an Anthropic API key at platform.claude.com (API keys) and add some credit.
+3. Supabase > Edge Functions > Secrets: add `ANTHROPIC_API_KEY` (the key) and `CATEGORIZE_WEBHOOK_SECRET` (the result of `select decrypted_secret from vault.decrypted_secrets where name = 'categorize_webhook_secret';`).
+4. Deploy the function with its login check off (`verify_jwt = false`).
+5. Run `supabase/scripts/categorize_all.sql` to categorize the existing use cases, then `security_checks.sql` (all PASS).
