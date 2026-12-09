@@ -118,7 +118,20 @@ Both must fail. Repeat the checks after every change to the database rules.
 - `supabase/migrations/`: all SQL for tables, triggers, RLS policies and sample data, so the database can be rebuilt from the code. Dejan runs each file by hand in the Supabase SQL editor, oldest first.
 - `supabase/tests/`: SQL checks for the security rules.
 - Sample data: 5 departments and 12 use cases by 6 sample employees (`@example.com`, no password, so nobody can log in as them).
-- `.env.local` (never committed): `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`. The same two values are set in Netlify's environment settings.
+- `.env.local` (never committed): `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`. The same two values are set in Netlify's environment settings. It also holds a local test employee login (`TEST_EMPLOYEE_*`) for checking the app.
+- `src/lib/supabase.js`: the one Supabase client.
+- `src/auth/`: who is logged in (`AuthProvider`, `useAuth()` gives `user`, `profile`, `isManager`) and the login guard (`RequireAuth`).
+- `src/pages/`: one file per page. `src/components/`: shared pieces such as the header/footer `Layout`.
+- `public/_redirects`: tells Netlify to send every URL to the app, so page links work after a refresh.
+
+## Running the app on your computer
+
+```
+npm install
+npm run dev
+```
+
+Then open http://localhost:5173. `npm run build` checks that the app builds the way Netlify will build it.
 
 ## Build order
 
