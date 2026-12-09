@@ -11,6 +11,15 @@ export function RequireAuth() {
   return <Outlet />
 }
 
+// Manager-only pages. Employees are sent back to their own list.
+// (This only hides the page: the database rules are what really protect the data.)
+export function RequireManager() {
+  const { profile, isManager } = useAuth()
+  if (!profile) return <p className="p-8 text-gray-500">Loading…</p>
+  if (!isManager) return <Navigate to="/" replace />
+  return <Outlet />
+}
+
 // Pages like /login and /signup: if you are already logged in, go to the app.
 export function RedirectIfLoggedIn() {
   const { session, loading } = useAuth()

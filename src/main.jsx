@@ -3,12 +3,13 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import './index.css'
 import { AuthProvider } from './auth/AuthProvider'
-import { RedirectIfLoggedIn, RequireAuth } from './auth/RequireAuth'
+import { RedirectIfLoggedIn, RequireAuth, RequireManager } from './auth/RequireAuth'
 import Layout from './components/Layout'
-import MyUseCases from './pages/MyUseCases'
-import UseCaseForm from './pages/UseCaseForm'
 import Login from './pages/Login'
+import MyUseCases from './pages/MyUseCases'
+import Review from './pages/Review'
 import SignUp from './pages/SignUp'
+import UseCaseForm from './pages/UseCaseForm'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
@@ -26,6 +27,10 @@ createRoot(document.getElementById('root')).render(
               <Route path="/" element={<MyUseCases />} />
               <Route path="/use-cases/new" element={<UseCaseForm />} />
               <Route path="/use-cases/:id/edit" element={<UseCaseForm />} />
+              {/* Managers only */}
+              <Route element={<RequireManager />}>
+                <Route path="/review" element={<Review />} />
+              </Route>
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>

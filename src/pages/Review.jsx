@@ -1,0 +1,144 @@
+import { useEffect, useState } from 'react'
+import { ErrorMessage, inputClass } from '../components/AuthCard'
+import StatusBadge from '../components/StatusBadge'
+import { STATUSES } from '../lib/constants'
+import { supabase } from '../lib/supabase'
+
+// Manager only: every use case from every employee, with filters,
+// and a way to change status and write a short comment.
+export default function Review() {
+  const [useCases, setUseCases] = useState(null)
+  const [departments, setDepartments] = useState([])
+  const [statusFilter, setStatusFilter] = useState('')
+  const [departmentFilter, setDepartmentFilter] = useState('')
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    supabase.from('departments').select('id, name').order('name')
+      .then(({ data }) => setDepartments(data ?? []))
+  }, [])
+
+  useEffect(() => {
+    let query = supabase
+      .from('use_cases')
+      .select(`id, title, problem, ai_tool, hours_saved_per_week, status, manager_comment, created_at,
+               author:profiles(full_name), department:departments(name)`)
+      .order('created_at', { ascending: false })
+    if (statusFilter) query = query.eq('status', statusFilter)
+    if (departmentFilter) query = query.eq('department_id', departmentFilter)
+    query.then(({ data, error }) => {
+      if (error) setError(error.message)
+      else {
+        setError('')
+        setUseCases(data)
+      }
+    })
+  }, [statusFilter, departmentFilter])
+
+  function handleSaved(updated) {
+    setUseCases((list) => list.map((u) => (u.id === updated.id ? { ...u, ...updated } : u)))
+  }
+
+  return (
+    <div className="space-y-6">
+      <h1 className="text-2xl font-semibold">Review use cases</h1>
+
+      <div className="flex flex-wrap gap-4 rounded-lg border border-gray-200 bg-white p-4">
+        <label className="text-sm font-medium">
+          Status
+          <select className={inputClass} value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+            <option value="">All statuses</option>
+            {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
+          </select>
+        </label>
+        <label className="text-sm font-medium">
+          Department
+          <select className={inputClass} value={departmentFilter} onChange={(e) => setDepartmentFilter(e.target.value)}>
+            <option value="">All departments</option>
+            {departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+          </select>
+        </label>
+        {useCases && (
+          <p className="self-end pb-2 text-sm text-gray-600">
+            {useCases.length} use case{useCases.length === 1 ? '' : 's'}
+          </p>
+        )}
+      </div>
+
+      <ErrorMessage>{error}</ErrorMessage>
+      {useCases === null && !error && <p className="text-gray-500">Loading…</p>}
+      {useCases?.length === 0 && (
+        <p className="rounded-lg border border-dashed border-gray-300 bg-white p-8 text-center text-gray-600">
+          No use cases match these filters.
+        </p>
+      )}
+
+      <ul className="space-y-4">
+        {useCases?.map((u) => <ReviewItem key={u.id} useCase={u} onSaved={handleSaved} />)}
+      </ul>
+    </div>
+  )
+}
+
+function ReviewItem({ useCase, onSaved }) {
+  const [status, setStatus] = useState(useCase.status)
+  const [comment, setComment] = useState(useCase.manager_comment ?? '')
+  const [busy, setBusy] = useState(false)
+  const [message, setMessage] = useState('')
+  const [error, setError] = useState('')
+
+  const changed = status !== useCase.status || comment.trim() !== (useCase.manager_comment ?? '')
+
+  async function handleSave() {
+    setBusy(true)
+    setError('')
+    setMessage('')
+    // Only these two columns are sent. The database also refuses anything else.
+    const changes = { status, manager_comment: comment.trim() || null }
+    const { error } = await supabase.from('use_cases').update(changes).eq('id', useCase.id)
+    setBusy(false)
+    if (error) {
+      setError('Could not save: ' + error.message)
+      return
+    }
+    onSaved({ id: useCase.id, ...changes })
+    setMessage('Saved')
+  }
+
+  return (
+    <li className="rounded-lg border border-gray-200 bg-white p-4">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <h2 className="font-semibold">{useCase.title}</h2>
+          <p className="text-sm text-gray-600">
+            {useCase.author?.full_name ?? 'Unknown'} · {useCase.department?.name ?? 'No department'} ·{' '}
+            {useCase.ai_tool} · {Number(useCase.hours_saved_per_week)} h/week ·{' '}
+            {new Date(useCase.created_at).toLocaleDateString()}
+          </p>
+        </div>
+        <StatusBadge status={useCase.status} />
+      </div>
+      <p className="mt-3 whitespace-pre-line text-sm text-gray-800">{useCase.problem}</p>
+
+      <div className="mt-4 flex flex-wrap items-end gap-3 border-t border-gray-100 pt-4">
+        <label className="text-sm font-medium">
+          Status
+          <select className={inputClass} value={status} onChange={(e) => setStatus(e.target.value)}>
+            {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
+          </select>
+        </label>
+        <label className="min-w-64 flex-1 text-sm font-medium">
+          Manager comment
+          <input type="text" maxLength={300} className={inputClass} placeholder="Optional short comment"
+            value={comment} onChange={(e) => setComment(e.target.value)} />
+        </label>
+        <button onClick={handleSave} disabled={busy || !changed}
+          className="rounded bg-indigo-600 px-4 py-2 font-medium text-white hover:bg-indigo-700 disabled:opacity-50">
+          {busy ? 'Saving…' : 'Save'}
+        </button>
+        {message && !changed && <span className="pb-2 text-sm text-green-700">{message}</span>}
+      </div>
+      {error && <div className="mt-2"><ErrorMessage>{error}</ErrorMessage></div>}
+    </li>
+  )
+}
