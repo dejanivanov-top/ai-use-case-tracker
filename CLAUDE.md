@@ -101,7 +101,7 @@ The security rules live in the database, not in the frontend. Hiding a button is
 - Employees cannot change `status` or `manager_comment`, even on their own rows. Row Level Security works per row, not per column, so a **guard trigger** on `use_cases` enforces this: it rejects changes to these columns by non-managers and forces new rows to status Idea with no comment.
 - Managers can read all use cases and update `status` and `manager_comment`.
 - Users cannot change their own role. New profiles always get role `employee`; the same kind of guard trigger on `profiles` blocks role changes from the app.
-- All logged-in users can read departments.
+- All logged-in users can read departments. Logged-out visitors can read them too, because the sign-up form needs the list before the user has an account. Nobody can change departments from the app.
 - The frontend uses only the Supabase anon (publishable) key. The `service_role` key never goes into the frontend code, the repository or Netlify.
 
 ### Required security tests
@@ -111,9 +111,13 @@ Log in as an employee and try to:
 
 Both must fail. Repeat the checks after every change to the database rules.
 
+`supabase/tests/security_checks.sql` runs these and ten more checks in the Supabase SQL editor and shows a PASS/FAIL table. It undoes every change it tries. Every row must say PASS.
+
 ## Where things live
 
-- `supabase/migrations/`: all SQL for tables, triggers, RLS policies and sample data, so the database can be rebuilt from the code.
+- `supabase/migrations/`: all SQL for tables, triggers, RLS policies and sample data, so the database can be rebuilt from the code. Dejan runs each file by hand in the Supabase SQL editor, oldest first.
+- `supabase/tests/`: SQL checks for the security rules.
+- Sample data: 5 departments and 12 use cases by 6 sample employees (`@example.com`, no password, so nobody can log in as them).
 - `.env.local` (never committed): `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`. The same two values are set in Netlify's environment settings.
 
 ## Build order
