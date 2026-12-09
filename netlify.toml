@@ -1,0 +1,8 @@
+# How Netlify builds the app. The Supabase settings are NOT here:
+# add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in Netlify's site settings.
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
