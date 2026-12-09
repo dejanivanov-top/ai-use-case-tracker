@@ -15,3 +15,8 @@ export function round1(n) {
 export function hours(useCase) {
   return Number(useCase.hours_saved_per_week) || 0
 }
+
+// Total hours saved per week, counting only In use.
+export function totalHoursSaved(useCases) {
+  return round1(inUse(useCases).reduce((sum, u) => sum + hours(u), 0))
+}

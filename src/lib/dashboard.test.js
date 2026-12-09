@@ -1,7 +1,7 @@
 // Run with: npm test
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { hours, inUse, round1 } from './dashboard.js'
+import { hours, inUse, round1, totalHoursSaved } from './dashboard.js'
 
 // Small made-up data set used by every test. Hours come back from Supabase as strings.
 const sample = [
@@ -22,4 +22,9 @@ test('hours turns the string into a number', () => {
 
 test('round1 rounds to one decimal', () => {
   assert.equal(round1(6.55555), 6.6)
+})
+
+test('totalHoursSaved sums In use only (ignores Testing 10, Idea 3, Rejected 7)', () => {
+  assert.equal(totalHoursSaved(sample), 6.5)
+  assert.equal(totalHoursSaved([]), 0)
 })

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ErrorMessage } from '../components/AuthCard'
+import TotalHoursCard from '../components/dashboard/TotalHoursCard'
 import { supabase } from '../lib/supabase'
 
 // Manager only. Loads every use case once; each card calculates its own number.
@@ -32,6 +33,7 @@ export default function Dashboard() {
         <>
           {/* Headline numbers */}
           <div className="grid gap-4 sm:grid-cols-2">
+            <TotalHoursCard useCases={useCases} />
           </div>
           {/* Breakdowns */}
           <div className="grid gap-4 md:grid-cols-2">
