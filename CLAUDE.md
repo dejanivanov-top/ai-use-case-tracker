@@ -1,73 +1,132 @@
 # AI Use-Case Tracker
 
-A small internal web app where employees log how they use AI at work, a manager reviews each entry, and a dashboard shows how many hours per week AI saves the company, by tool and by department.
+A small web app for a class project. Employees log how they use AI at work, a manager reviews each entry, and a dashboard shows how many hours per week AI saves, by department and by AI tool.
 
-Items marked **(guess)** are assumptions not yet confirmed by the project owner. Confirm or replace them before building on them.
+## Decisions so far
 
-## Goals
-
-1. Make it quick (under a minute) for an employee to log one AI use case.
-2. Give managers a simple queue to approve, reject or send back entries.
-3. Show leadership a trustworthy number: approved hours saved per week, broken down by tool and by department.
-4. Deploy it so the whole company can reach it from a browser.
-
-Non-goals for v1 **(guess)**: integrations with AI tools' own usage logs, payroll or cost calculations, mobile apps, multi-company tenancy.
+- **Database and sign-in:** Supabase project `ai-use-case-tracker` (free plan, Frankfurt region). Sign-in with email and password through Supabase Auth. Email confirmation is turned off.
+- **Hosting:** Netlify, deployed from the GitHub repository `dejanivanov-top/ai-use-case-tracker` (branch `main`).
+- **Protecting status, manager_comment and role:** a guard trigger in the database (see Security).
+- **Cost:** everything runs on free tiers (Supabase, Netlify, GitHub).
+- **Frontend:** Vite + React + `@supabase/supabase-js`, styled with Tailwind CSS.
+- **Sign-up form:** asks for email, password, full name and department; name and department are saved to the user's profile.
 
 ## Roles
 
+Every new sign-up is an **employee**. The **manager** role is set by hand in the Supabase dashboard and can never be chosen by the user.
+
 | Role | Can do |
 |---|---|
-| Employee | Create, edit and withdraw their own entries while they are pending or sent back. See their own entries and status. |
-| Manager | Everything an employee can do, plus review entries (approve, reject, send back with a comment) and see the dashboard. **(guess)** A manager reviews entries from their own department only. |
-| Admin **(guess)** | Manage users, roles, departments and the list of AI tools. See everything. |
+| Employee | Sign up, log in, create use cases. See, edit and delete only their own use cases. See the status and manager comment on their own use cases, but not change them. |
+| Manager | Everything an employee can do, plus see all use cases, filter them, change their status, add a comment, and see the dashboard. |
 
-## Core features
+## Required features
 
-### Log a use case (employee)
-- Fields: AI tool (pick from list, or "Other" with free text), task description, department (defaults to the user's), estimated hours saved per week, how often it is used **(guess)**, optional link or example.
-- Entries start as **Pending**.
+All of these must work on the live Netlify link.
 
-### Review (manager)
-- Queue of pending entries, newest first, filterable by department and tool.
-- Actions: **Approve**, **Reject**, **Send back** (with a required comment). The manager may adjust the hours estimate on approval **(guess)**.
-- Every status change is recorded (who, when, comment).
+### Authentication
+- Sign up and log in with email and password. Log out.
+- Pages behind login redirect to the login page when the user is not logged in.
 
-### Dashboard (manager, admin)
-- Headline: total approved hours saved per week.
-- Breakdown by AI tool and by department (bar charts), plus a trend over time by week.
-- Only **Approved** entries count toward totals.
-- Export to CSV **(guess)**.
+### Employee: My use cases
+- List of the logged-in user's own use cases, newest first, showing title, AI tool, hours saved per week and status.
+- Form to create a use case:
+  - Title (required)
+  - Problem it solves (required, multi-line text)
+  - AI tool used (dropdown: ChatGPT, Claude, Copilot, Gemini, Other)
+  - Department (dropdown, loaded from the database)
+  - Hours saved per week (number, 0 or more)
+- Edit and delete their own use cases.
+- New use cases start with status **Idea**. The employee sees status and manager comment but cannot change them.
 
-### Status lifecycle
-`pending` → `approved` | `rejected` | `sent_back` → (employee edits) → `pending`
+### Manager: Review
+- List of all use cases from all employees, with the author's name.
+- Filters by status and by department.
+- Change status: Idea, Testing, In use, Rejected.
+- Add or edit a short manager comment.
 
-## Data model (draft)
+### Manager: Dashboard
+- Total hours saved per week, counting only use cases with status **In use**.
+- Number of use cases per status.
+- Hours saved per week by department.
+- The most used AI tools.
+- Charts are optional. Numbers in cards or a simple table are enough.
 
-- `profiles`: id (auth user), name, email, department_id, role (`employee` | `manager` | `admin`)
-- `departments`: id, name
-- `ai_tools`: id, name, active
-- `use_cases`: id, author_id, department_id, tool_id, tool_other, task, hours_saved_per_week (numeric), frequency, link, status, created_at, updated_at
-- `reviews`: id, use_case_id, reviewer_id, action, comment, adjusted_hours, created_at
+### Other
+- At least 10 sample use cases across at least 3 departments, so the dashboard shows real numbers.
+- A footer link to the GitHub repository.
 
-## Proposed stack (all **guess**, pending owner's preference)
+## Data model
 
-- **Frontend + server:** Next.js (App Router) with TypeScript, Tailwind CSS.
-- **Database + auth:** Supabase (Postgres, Supabase Auth, Row Level Security to enforce roles). A Supabase connector is already available to this project.
-- **Sign-in:** company Google or Microsoft account via Supabase Auth, or email magic link as a fallback. Not decided.
-- **Charts:** Recharts.
-- **Hosting:** Vercel, connected to a GitHub repository.
+Three tables in Supabase. Columns may be added, but these names stay as they are so everyone in class speaks the same language.
 
-## Open questions
+### departments
+| Column | Type | Notes |
+|---|---|---|
+| id | uuid | Primary key |
+| name | text | For example Sales, Marketing, Finance, HR, IT |
 
-- Sign-in: Google Workspace, Microsoft 365, or email magic link?
-- Who are the managers, and does each manager review only their own department?
-- Fixed list of departments and AI tools to seed?
-- Is "hours saved per week" an estimate the employee enters, or should the app compute it from time-per-task x frequency?
-- Where should the code live (new GitHub repo?) and where should it be deployed?
+### profiles
+| Column | Type | Notes |
+|---|---|---|
+| id | uuid | Primary key, references auth.users |
+| full_name | text | Entered at sign-up |
+| department_id | uuid | References departments |
+| role | text | `employee` or `manager`, default `employee` |
+| created_at | timestamptz | Default now() |
+
+### use_cases
+| Column | Type | Notes |
+|---|---|---|
+| id | uuid | Primary key |
+| user_id | uuid | References profiles, the author |
+| title | text | Required |
+| problem | text | Required |
+| ai_tool | text | ChatGPT, Claude, Copilot, Gemini or Other |
+| department_id | uuid | References departments |
+| hours_saved_per_week | numeric | 0 or more |
+| status | text | Idea, Testing, In use or Rejected, default Idea |
+| manager_comment | text | Optional, written by the manager |
+| created_at | timestamptz | Default now() |
+| updated_at | timestamptz | Updated on every change |
+
+A profile row is created automatically by a trigger when someone signs up, using the full name and department sent with the sign-up.
+
+## Security
+
+The security rules live in the database, not in the frontend. Hiding a button is not security: if the database allows it, anyone can do it from the browser console.
+
+- Row Level Security is on for every table.
+- Employees can read, create, edit and delete only their own use cases.
+- Employees cannot change `status` or `manager_comment`, even on their own rows. Row Level Security works per row, not per column, so a **guard trigger** on `use_cases` enforces this: it rejects changes to these columns by non-managers and forces new rows to status Idea with no comment.
+- Managers can read all use cases and update `status` and `manager_comment`.
+- Users cannot change their own role. New profiles always get role `employee`; the same kind of guard trigger on `profiles` blocks role changes from the app.
+- All logged-in users can read departments.
+- The frontend uses only the Supabase anon (publishable) key. The `service_role` key never goes into the frontend code, the repository or Netlify.
+
+### Required security tests
+Log in as an employee and try to:
+1. read another employee's use case, and
+2. change the status of your own use case.
+
+Both must fail. Repeat the checks after every change to the database rules.
+
+## Where things live
+
+- `supabase/migrations/`: all SQL for tables, triggers, RLS policies and sample data, so the database can be rebuilt from the code.
+- `.env.local` (never committed): `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`. The same two values are set in Netlify's environment settings.
+
+## Build order
+
+1. Database: tables, triggers, RLS policies and sample data as migrations. Test the security rules before any screens exist.
+2. Screens: login and sign-up, My use cases, Review, Dashboard.
+3. Deploy to Netlify with the footer link to GitHub, then test everything on the live link.
 
 ## Conventions for Claude working in this repo
 
-- Enforce permissions in the database with RLS, not only in the UI.
-- Keep schema changes in versioned migrations.
-- Keep v1 small: ship logging, review and the dashboard before anything else.
-- Update this file when a **(guess)** is confirmed or a decision changes.
+- Dejan is a beginner: explain each step in plain words.
+- Enforce permissions in the database, never only in the UI.
+- Keep every schema change in a new versioned migration file.
+- Never commit secrets. `.env*` files are ignored by git.
+- Keep it small: build only what the spec asks for.
+- Update this file when a decision changes.
