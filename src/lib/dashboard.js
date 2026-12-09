@@ -1,6 +1,8 @@
 // Calculations for the manager Dashboard.
 // See .claude/skills/new-dashboard-card/SKILL.md for how to add a new one.
 
+import { STATUSES } from './constants.js'
+
 // Only use cases with this status count toward hours saved.
 export const IN_USE = 'In use'
 
@@ -19,4 +21,16 @@ export function hours(useCase) {
 // Total hours saved per week, counting only In use.
 export function totalHoursSaved(useCases) {
   return round1(inUse(useCases).reduce((sum, u) => sum + hours(u), 0))
+}
+
+// Sort rows largest first; ties keep their original order.
+function largestFirst(rows) {
+  return [...rows].sort((a, b) => b.value - a.value)
+}
+
+// Number of use cases per status (every status, also 0).
+export function useCasesPerStatus(useCases) {
+  return largestFirst(
+    STATUSES.map((status) => ({ label: status, value: useCases.filter((u) => u.status === status).length })),
+  )
 }

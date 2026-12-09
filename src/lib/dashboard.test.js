@@ -1,7 +1,7 @@
 // Run with: npm test
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { hours, inUse, round1, totalHoursSaved } from './dashboard.js'
+import { hours, inUse, round1, totalHoursSaved, useCasesPerStatus } from './dashboard.js'
 
 // Small made-up data set used by every test. Hours come back from Supabase as strings.
 const sample = [
@@ -27,4 +27,14 @@ test('round1 rounds to one decimal', () => {
 test('totalHoursSaved sums In use only (ignores Testing 10, Idea 3, Rejected 7)', () => {
   assert.equal(totalHoursSaved(sample), 6.5)
   assert.equal(totalHoursSaved([]), 0)
+})
+
+test('useCasesPerStatus counts every status, largest first', () => {
+  assert.deepEqual(useCasesPerStatus(sample), [
+    { label: 'In use', value: 2 },
+    { label: 'Idea', value: 1 },
+    { label: 'Testing', value: 1 },
+    { label: 'Rejected', value: 1 },
+  ])
+  assert.deepEqual(useCasesPerStatus([]).map((r) => r.value), [0, 0, 0, 0])
 })

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ErrorMessage } from '../components/AuthCard'
+import StatusCountCard from '../components/dashboard/StatusCountCard'
 import TotalHoursCard from '../components/dashboard/TotalHoursCard'
 import { supabase } from '../lib/supabase'
 
@@ -37,6 +38,7 @@ export default function Dashboard() {
           </div>
           {/* Breakdowns */}
           <div className="grid gap-4 md:grid-cols-2">
+            <StatusCountCard useCases={useCases} />
           </div>
         </>
       )}
