@@ -122,6 +122,15 @@ Both must fail. Repeat the checks after every change to the database rules.
 2. Screens: login and sign-up, My use cases, Review, Dashboard.
 3. Deploy to Netlify with the footer link to GitHub, then test everything on the live link.
 
+## GitHub rules (from the class)
+
+- One repository for the whole project: `dejanivanov-top/ai-use-case-tracker`.
+- `main` must always be deployable. Never commit directly to `main`.
+- Each feature gets its own branch, for example `feature/auth`, `feature/use-case-form`, `feature/manager-review`, `feature/dashboard`.
+- Each branch is merged into `main` through a pull request on GitHub.
+- Commit often, with messages that say what changed.
+- `.env` files are in `.gitignore`. `.env.example` is committed with the variable names and no values.
+
 ## Conventions for Claude working in this repo
 
 - Dejan is a beginner: explain each step in plain words.
