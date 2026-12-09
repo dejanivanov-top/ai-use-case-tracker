@@ -122,7 +122,16 @@ Both must fail. Repeat the checks after every change to the database rules.
 - `src/lib/supabase.js`: the one Supabase client.
 - `src/auth/`: who is logged in (`AuthProvider`, `useAuth()` gives `user`, `profile`, `isManager`) and the login guard (`RequireAuth`).
 - `src/pages/`: one file per page. `src/components/`: shared pieces such as the header/footer `Layout`.
-- `public/_redirects`: tells Netlify to send every URL to the app, so page links work after a refresh.
+- `public/_redirects` (`/* /index.html 200`): tells Netlify to send every URL to the app, so refreshing a page doesn't give a 404.
+- `netlify.toml`: Netlify build settings (`npm run build`, publish `dist`, Node 22).
+
+## Deployment checklist (from the class)
+
+- Netlify site connected to the GitHub repo, so every merge into `main` deploys automatically.
+- `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` set in Netlify's site settings (public key only).
+- Supabase Authentication > URL Configuration: Site URL = the Netlify URL.
+- Email confirmation off in Supabase.
+- Free Supabase projects pause after about a week without activity. Keep the project active from submission until grading.
 
 ## Running the app on your computer
 
