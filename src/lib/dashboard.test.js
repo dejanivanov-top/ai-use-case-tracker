@@ -1,9 +1,11 @@
 // Run with: npm test
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { hours, inUse, round1, totalHoursSaved, useCasesPerStatus } from './dashboard.js'
+import { hours, inUse, hoursByDepartment, round1, totalHoursSaved, useCasesPerStatus } from './dashboard.js'
 
 // Small made-up data set used by every test. Hours come back from Supabase as strings.
+const departments = [{ name: 'Finance' }, { name: 'HR' }, { name: 'IT' }, { name: 'Marketing' }, { name: 'Sales' }]
+
 const sample = [
   { status: 'In use', ai_tool: 'Claude', hours_saved_per_week: '4', department: { name: 'Sales' } },
   { status: 'In use', ai_tool: 'ChatGPT', hours_saved_per_week: '2.5', department: { name: 'HR' } },
@@ -37,4 +39,14 @@ test('useCasesPerStatus counts every status, largest first', () => {
     { label: 'Rejected', value: 1 },
   ])
   assert.deepEqual(useCasesPerStatus([]).map((r) => r.value), [0, 0, 0, 0])
+})
+
+test('hoursByDepartment counts In use only and lists every department', () => {
+  assert.deepEqual(hoursByDepartment(sample, departments), [
+    { label: 'Sales', value: 4 }, // the Testing use case (10 h) is not counted
+    { label: 'HR', value: 2.5 },
+    { label: 'Finance', value: 0 }, // Rejected 7 h not counted
+    { label: 'IT', value: 0 }, // Idea 3 h not counted
+    { label: 'Marketing', value: 0 },
+  ])
 })

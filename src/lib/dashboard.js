@@ -34,3 +34,14 @@ export function useCasesPerStatus(useCases) {
     STATUSES.map((status) => ({ label: status, value: useCases.filter((u) => u.status === status).length })),
   )
 }
+
+// Hours saved per week by department, counting only In use (every department, also 0).
+export function hoursByDepartment(useCases, departments) {
+  const active = inUse(useCases)
+  return largestFirst(
+    departments.map((d) => ({
+      label: d.name,
+      value: round1(active.filter((u) => u.department?.name === d.name).reduce((sum, u) => sum + hours(u), 0)),
+    })),
+  )
+}
