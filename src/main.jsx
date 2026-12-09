@@ -5,7 +5,8 @@ import './index.css'
 import { AuthProvider } from './auth/AuthProvider'
 import { RedirectIfLoggedIn, RequireAuth } from './auth/RequireAuth'
 import Layout from './components/Layout'
-import Home from './pages/Home'
+import MyUseCases from './pages/MyUseCases'
+import UseCaseForm from './pages/UseCaseForm'
 import Login from './pages/Login'
 import SignUp from './pages/SignUp'
 
@@ -22,7 +23,9 @@ createRoot(document.getElementById('root')).render(
             </Route>
             {/* Everything else needs a login */}
             <Route element={<RequireAuth />}>
-              <Route path="/" element={<Home />} />
+              <Route path="/" element={<MyUseCases />} />
+              <Route path="/use-cases/new" element={<UseCaseForm />} />
+              <Route path="/use-cases/:id/edit" element={<UseCaseForm />} />
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
