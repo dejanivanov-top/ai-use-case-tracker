@@ -27,6 +27,7 @@ export default function Layout() {
               <nav className="flex gap-4 text-sm">
                 <NavLink to="/" end className={navClass}>My use cases</NavLink>
                 {isManager && <NavLink to="/review" className={navClass}>Review</NavLink>}
+                {isManager && <NavLink to="/dashboard" className={navClass}>Dashboard</NavLink>}
               </nav>
             )}
           </div>

@@ -1,0 +1,25 @@
+// Run with: npm test
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { hours, inUse, round1 } from './dashboard.js'
+
+// Small made-up data set used by every test. Hours come back from Supabase as strings.
+const sample = [
+  { status: 'In use', ai_tool: 'Claude', hours_saved_per_week: '4', department: { name: 'Sales' } },
+  { status: 'In use', ai_tool: 'ChatGPT', hours_saved_per_week: '2.5', department: { name: 'HR' } },
+  { status: 'Testing', ai_tool: 'Claude', hours_saved_per_week: '10', department: { name: 'Sales' } },
+  { status: 'Idea', ai_tool: 'Copilot', hours_saved_per_week: '3', department: { name: 'IT' } },
+  { status: 'Rejected', ai_tool: 'Other', hours_saved_per_week: '7', department: { name: 'Finance' } },
+]
+
+test('inUse keeps only In use use cases', () => {
+  assert.equal(inUse(sample).length, 2)
+})
+
+test('hours turns the string into a number', () => {
+  assert.equal(hours(sample[1]), 2.5)
+})
+
+test('round1 rounds to one decimal', () => {
+  assert.equal(round1(6.55555), 6.6)
+})
