@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { ErrorMessage, inputClass } from '../components/AuthCard'
 import CategoryBadge from '../components/CategoryBadge'
 import ImageThumb from '../components/ImageThumb'
+import PageHeader from '../components/PageHeader'
 import StatusBadge from '../components/StatusBadge'
 import { CATEGORIES, STATUSES } from '../lib/constants'
 import { signedUrls } from '../lib/images'
@@ -48,24 +49,25 @@ export default function Review() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">Review use cases</h1>
+      <PageHeader eyebrow="Manager console" title="Review use cases"
+        description="Approve, test or reject what employees submit, and leave a short comment." />
 
-      <div className="flex flex-wrap gap-4 rounded-lg border border-gray-200 bg-white p-4">
-        <label className="text-sm font-medium">
+      <div className="flex flex-wrap items-end gap-4 rounded-md border border-slate-300 bg-white p-4 shadow-sm">
+        <label className="text-xs font-semibold uppercase tracking-wide text-slate-600">
           Status
           <select className={inputClass} value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
             <option value="">All statuses</option>
             {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
           </select>
         </label>
-        <label className="text-sm font-medium">
+        <label className="text-xs font-semibold uppercase tracking-wide text-slate-600">
           Department
           <select className={inputClass} value={departmentFilter} onChange={(e) => setDepartmentFilter(e.target.value)}>
             <option value="">All departments</option>
             {departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
           </select>
         </label>
-        <label className="text-sm font-medium">
+        <label className="text-xs font-semibold uppercase tracking-wide text-slate-600">
           Category
           <select className={inputClass} value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)}>
             <option value="">All categories</option>
@@ -73,21 +75,21 @@ export default function Review() {
           </select>
         </label>
         {useCases && (
-          <p className="self-end pb-2 text-sm text-gray-600">
+          <p className="ml-auto self-end pb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
             {useCases.length} use case{useCases.length === 1 ? '' : 's'}
           </p>
         )}
       </div>
 
       <ErrorMessage>{error}</ErrorMessage>
-      {useCases === null && !error && <p className="text-gray-500">Loading…</p>}
+      {useCases === null && !error && <p className="text-slate-500">Loading…</p>}
       {useCases?.length === 0 && (
-        <p className="rounded-lg border border-dashed border-gray-300 bg-white p-8 text-center text-gray-600">
+        <p className="rounded-md border border-dashed border-slate-400 bg-white p-8 text-center text-slate-600">
           No use cases match these filters.
         </p>
       )}
 
-      <ul className="space-y-4">
+      <ul className="space-y-3">
         {useCases?.map((u) => <ReviewItem key={u.id} useCase={u} imageUrl={imageUrls[u.image_path]} onSaved={handleSaved} />)}
       </ul>
     </div>
@@ -120,11 +122,12 @@ function ReviewItem({ useCase, imageUrl, onSaved }) {
   }
 
   return (
-    <li className="rounded-lg border border-gray-200 bg-white p-4">
+    <li className="overflow-hidden rounded-md border border-slate-300 bg-white shadow-sm">
+      <div className="p-5">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h2 className="font-semibold">{useCase.title}</h2>
-          <p className="text-sm text-gray-600">
+          <h2 className="text-base font-semibold text-slate-900">{useCase.title}</h2>
+          <p className="mt-0.5 text-xs font-medium uppercase tracking-wide text-slate-500">
             {useCase.author?.full_name ?? 'Unknown'} · {useCase.department?.name ?? 'No department'} ·{' '}
             {useCase.ai_tool} · {Number(useCase.hours_saved_per_week)} h/week ·{' '}
             {new Date(useCase.created_at).toLocaleDateString()}
@@ -136,29 +139,30 @@ function ReviewItem({ useCase, imageUrl, onSaved }) {
         </div>
       </div>
       <div className="mt-3 flex items-start gap-4">
-        <p className="flex-1 whitespace-pre-line text-sm text-gray-800">{useCase.problem}</p>
+        <p className="flex-1 whitespace-pre-line text-sm leading-relaxed text-slate-700">{useCase.problem}</p>
         <ImageThumb url={imageUrl} size="h-24 w-32" />
       </div>
 
-      <div className="mt-4 flex flex-wrap items-end gap-3 border-t border-gray-100 pt-4">
-        <label className="text-sm font-medium">
+      </div>
+      <div className="flex flex-wrap items-end gap-3 border-t border-slate-200 bg-slate-50 px-5 py-4">
+        <label className="text-xs font-semibold uppercase tracking-wide text-slate-600">
           Status
           <select className={inputClass} value={status} onChange={(e) => setStatus(e.target.value)}>
             {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
           </select>
         </label>
-        <label className="min-w-64 flex-1 text-sm font-medium">
+        <label className="min-w-64 flex-1 text-xs font-semibold uppercase tracking-wide text-slate-600">
           Manager comment
           <input type="text" maxLength={300} className={inputClass} placeholder="Optional short comment"
             value={comment} onChange={(e) => setComment(e.target.value)} />
         </label>
         <button onClick={handleSave} disabled={busy || !changed}
-          className="rounded bg-indigo-600 px-4 py-2 font-medium text-white hover:bg-indigo-700 disabled:opacity-50">
+          className="rounded-md bg-slate-900 px-5 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-slate-800 disabled:opacity-40">
           {busy ? 'Saving…' : 'Save'}
         </button>
-        {message && !changed && <span className="pb-2 text-sm text-green-700">{message}</span>}
+        {message && !changed && <span className="pb-2 text-sm font-medium text-emerald-700">{message}</span>}
       </div>
-      {error && <div className="mt-2"><ErrorMessage>{error}</ErrorMessage></div>}
+      {error && <div className="px-5 pb-4"><ErrorMessage>{error}</ErrorMessage></div>}
     </li>
   )
 }

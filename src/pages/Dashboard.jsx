@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react'
 import { ErrorMessage } from '../components/AuthCard'
+import KpiCard from '../components/dashboard/KpiCard'
+import PageHeader from '../components/PageHeader'
+import { inUse } from '../lib/dashboard'
 import HoursByDepartmentCard from '../components/dashboard/HoursByDepartmentCard'
 import StatusCountCard from '../components/dashboard/StatusCountCard'
 import TopToolsCard from '../components/dashboard/TopToolsCard'
@@ -29,17 +32,22 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">Dashboard</h1>
+      <PageHeader eyebrow="Manager console" title="AI impact dashboard"
+        description="Hours saved, adoption and tools across all departments." />
       <ErrorMessage>{error}</ErrorMessage>
-      {useCases === null && !error && <p className="text-gray-500">Loading…</p>}
+      {useCases === null && !error && <p className="text-slate-500">Loading…</p>}
       {useCases && (
         <>
           {/* Headline numbers */}
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <TotalHoursCard useCases={useCases} />
+            <KpiCard title="Use cases logged" subtitle="All statuses" value={useCases.length} />
+            <KpiCard title="In use" subtitle="Approved and running" value={inUse(useCases).length} />
+            <KpiCard title="Adoption rate" subtitle="Share of use cases in use"
+              value={useCases.length ? Math.round((inUse(useCases).length / useCases.length) * 100) : 0} unit="%" />
           </div>
           {/* Breakdowns */}
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             <HoursByDepartmentCard useCases={useCases} departments={departments} />
             <StatusCountCard useCases={useCases} />
             <TopToolsCard useCases={useCases} />
