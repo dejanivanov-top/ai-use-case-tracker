@@ -49,14 +49,14 @@ export default function SignUp() {
   }
 
   return (
-    <AuthCard title="Create an account">
+    <AuthCard title="Create your account" subtitle="It takes a minute. Then log your first AI use case.">
       <form onSubmit={handleSubmit} className="space-y-4">
-        <label className="block text-sm font-medium">
+        <label className="block text-sm font-medium text-slate-700">
           Full name
           <input type="text" required autoComplete="name" className={inputClass}
             value={fullName} onChange={(e) => setFullName(e.target.value)} />
         </label>
-        <label className="block text-sm font-medium">
+        <label className="block text-sm font-medium text-slate-700">
           Department
           <select required className={inputClass} value={departmentId}
             onChange={(e) => setDepartmentId(e.target.value)}>
@@ -66,13 +66,13 @@ export default function SignUp() {
             ))}
           </select>
         </label>
-        <label className="block text-sm font-medium">
+        <label className="block text-sm font-medium text-slate-700">
           Email
           <input type="email" required autoComplete="email" className={inputClass}
             value={email} onChange={(e) => setEmail(e.target.value)} />
         </label>
-        <label className="block text-sm font-medium">
-          Password <span className="font-normal text-gray-500">(at least 6 characters)</span>
+        <label className="block text-sm font-medium text-slate-700">
+          Password <span className="font-normal text-slate-400">(at least 6 characters)</span>
           <input type="password" required minLength={6} autoComplete="new-password" className={inputClass}
             value={password} onChange={(e) => setPassword(e.target.value)} />
         </label>
@@ -81,8 +81,8 @@ export default function SignUp() {
           {busy ? 'Creating account…' : 'Sign up'}
         </button>
       </form>
-      <p className="mt-4 text-sm text-gray-600">
-        Already have an account? <Link to="/login" className="text-indigo-600 underline">Log in</Link>
+      <p className="mt-6 text-sm text-slate-500">
+        Already have an account? <Link to="/login" className="font-semibold text-brand-700 hover:text-brand-800">Log in</Link>
       </p>
     </AuthCard>
   )

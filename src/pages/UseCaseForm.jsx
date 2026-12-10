@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
-import { ErrorMessage, buttonClass, inputClass } from '../components/AuthCard'
+import { ErrorMessage, buttonClass, inputClass, secondaryButtonClass } from '../components/AuthCard'
 import ImageThumb from '../components/ImageThumb'
 import StatusBadge from '../components/StatusBadge'
 import { AI_TOOLS } from '../lib/constants'
@@ -171,76 +171,76 @@ export default function UseCaseForm() {
     navigate('/', { replace: true })
   }
 
-  if (loading) return <p className="text-gray-500">Loading…</p>
+  if (loading) return <p className="text-slate-500">Loading…</p>
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <div>
-        <Link to="/" className="text-sm text-indigo-600 hover:underline">← My use cases</Link>
-        <h1 className="mt-2 text-2xl font-semibold">{isEdit ? 'Edit use case' : 'New use case'}</h1>
+        <Link to="/" className="text-sm font-medium text-brand-700 hover:text-brand-900">← My use cases</Link>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-900">{isEdit ? 'Edit use case' : 'New use case'}</h1>
       </div>
 
       {review && (
-        <div className="rounded-lg border border-gray-200 bg-white p-4 text-sm">
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 text-sm shadow-sm">
           <div className="flex items-center gap-2">
-            <span className="text-gray-600">Status:</span> <StatusBadge status={review.status} />
+            <span className="text-slate-500">Status:</span> <StatusBadge status={review.status} />
           </div>
           {review.manager_comment && (
-            <p className="mt-2"><span className="text-gray-600">Manager comment:</span> {review.manager_comment}</p>
+            <p className="mt-2"><span className="text-slate-500">Manager comment:</span> {review.manager_comment}</p>
           )}
-          <p className="mt-2 text-gray-500">Only a manager can change the status and comment.</p>
+          <p className="mt-2 text-xs text-slate-400">Only a manager can change the status and comment.</p>
         </div>
       )}
 
       {isEdit && !review ? (
         <ErrorMessage>{error}</ErrorMessage>
       ) : (
-        <form onSubmit={handleSubmit} onPaste={handlePaste} className="space-y-4 rounded-lg border border-gray-200 bg-white p-6">
-          <label className="block text-sm font-medium">
+        <form onSubmit={handleSubmit} onPaste={handlePaste} className="space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+          <label className="block text-sm font-medium text-slate-700">
             Title
             <input type="text" required maxLength={150} className={inputClass}
               value={form.title} onChange={update('title')} />
           </label>
-          <label className="block text-sm font-medium">
+          <label className="block text-sm font-medium text-slate-700">
             Problem it solves
             <textarea required rows={5} className={inputClass}
               value={form.problem} onChange={update('problem')} />
           </label>
           <div className="grid gap-4 sm:grid-cols-3">
-            <label className="block text-sm font-medium">
+            <label className="block text-sm font-medium text-slate-700">
               AI tool used
               <select required className={inputClass} value={form.ai_tool} onChange={update('ai_tool')}>
                 {AI_TOOLS.map((t) => <option key={t} value={t}>{t}</option>)}
               </select>
             </label>
-            <label className="block text-sm font-medium">
+            <label className="block text-sm font-medium text-slate-700">
               Department
               <select required className={inputClass} value={form.department_id} onChange={update('department_id')}>
                 <option value="" disabled>Choose…</option>
                 {departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
               </select>
             </label>
-            <label className="block text-sm font-medium">
+            <label className="block text-sm font-medium text-slate-700">
               Hours saved per week
               <input type="number" required min="0" step="0.5" className={inputClass}
                 value={form.hours_saved_per_week} onChange={update('hours_saved_per_week')} />
             </label>
           </div>
-          <div className="text-sm font-medium">
+          <div className="text-sm font-medium text-slate-700">
             Screenshot (optional)
             <div className="mt-1 flex flex-wrap items-center gap-3">
               <ImageThumb url={newFile ? previewUrl : removeImage ? null : imageUrl} size="h-20 w-28" />
               <div className="space-y-2">
                 <input ref={fileInput} type="file" accept="image/png,image/jpeg,image/webp" onChange={handleFile}
-                  aria-label="Screenshot" className="block text-sm font-normal" />
+                  aria-label="Screenshot" className="block text-sm font-normal text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-brand-50 file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-brand-700 hover:file:bg-brand-100" />
                 {/* Clicking this box puts the focus in the form, so Ctrl+V lands here. */}
                 <div tabIndex={0} role="button" aria-label="Paste a screenshot here with Ctrl+V"
-                  className="cursor-text rounded border border-dashed border-gray-300 px-3 py-2 text-sm font-normal text-gray-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500">
-                  …or click here and press <kbd className="rounded border border-gray-300 bg-gray-50 px-1">Ctrl</kbd>+<kbd className="rounded border border-gray-300 bg-gray-50 px-1">V</kbd> to paste a screenshot
+                  className="cursor-text rounded-lg border border-dashed border-slate-300 bg-slate-50 px-3 py-2 text-sm font-normal text-slate-500 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20">
+                  …or click here and press <kbd className="rounded border border-slate-300 bg-white px-1">Ctrl</kbd>+<kbd className="rounded border border-slate-300 bg-white px-1">V</kbd> to paste a screenshot
                 </div>
               </div>
               {newFile && (
-                <button type="button" onClick={() => chooseFile(null)} className="text-gray-600 hover:underline">
+                <button type="button" onClick={() => chooseFile(null)} className="text-slate-500 hover:underline">
                   Don't use this image
                 </button>
               )}
@@ -251,27 +251,27 @@ export default function UseCaseForm() {
               )}
             </div>
             {removeImage && (
-              <p className="mt-1 font-normal text-gray-600">
+              <p className="mt-1 font-normal text-slate-600">
                 The screenshot will be removed when you save.{' '}
-                <button type="button" onClick={() => setRemoveImage(false)} className="text-indigo-600 hover:underline">
+                <button type="button" onClick={() => setRemoveImage(false)} className="text-brand-700 hover:underline">
                   Keep it
                 </button>
               </p>
             )}
-            <p className="mt-1 text-xs font-normal text-gray-500">
+            <p className="mt-1.5 text-xs font-normal text-slate-400">
               One image, PNG, JPEG or WebP, up to {MAX_IMAGE_MB} MB. Only you and managers can see it.
               {newFile && ' The new image is uploaded when you save.'}
             </p>
           </div>
           {!isEdit && (
-            <p className="text-sm text-gray-500">New use cases start with status <strong>Idea</strong>. A manager reviews them.</p>
+            <p className="rounded-lg bg-brand-50 px-3 py-2 text-sm text-brand-800">New use cases start with status <strong>Idea</strong>. A manager reviews them.</p>
           )}
           <ErrorMessage>{error}</ErrorMessage>
-          <div className="flex gap-3">
+          <div className="flex gap-3 border-t border-slate-100 pt-5">
             <button type="submit" disabled={busy} className={`${buttonClass} sm:w-auto`}>
               {busy ? 'Saving…' : isEdit ? 'Save changes' : 'Create use case'}
             </button>
-            <Link to="/" className="rounded border border-gray-300 px-4 py-2 hover:bg-gray-100">Cancel</Link>
+            <Link to="/" className={secondaryButtonClass}>Cancel</Link>
           </div>
         </form>
       )}

@@ -25,14 +25,14 @@ export default function Login() {
   }
 
   return (
-    <AuthCard title="Log in">
+    <AuthCard title="Welcome back" subtitle="Log in to see and share how you use AI at work.">
       <form onSubmit={handleSubmit} className="space-y-4">
-        <label className="block text-sm font-medium">
+        <label className="block text-sm font-medium text-slate-700">
           Email
           <input type="email" required autoComplete="email" className={inputClass}
             value={email} onChange={(e) => setEmail(e.target.value)} />
         </label>
-        <label className="block text-sm font-medium">
+        <label className="block text-sm font-medium text-slate-700">
           Password
           <input type="password" required autoComplete="current-password" className={inputClass}
             value={password} onChange={(e) => setPassword(e.target.value)} />
@@ -42,8 +42,8 @@ export default function Login() {
           {busy ? 'Logging in…' : 'Log in'}
         </button>
       </form>
-      <p className="mt-4 text-sm text-gray-600">
-        No account yet? <Link to="/signup" className="text-indigo-600 underline">Sign up</Link>
+      <p className="mt-6 text-sm text-slate-500">
+        No account yet? <Link to="/signup" className="font-semibold text-brand-700 hover:text-brand-800">Sign up</Link>
       </p>
     </AuthCard>
   )

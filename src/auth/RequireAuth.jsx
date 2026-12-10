@@ -6,7 +6,7 @@ export function RequireAuth() {
   const { session, loading } = useAuth()
   const location = useLocation()
 
-  if (loading) return <p className="p-8 text-gray-500">Loading…</p>
+  if (loading) return <p className="p-8 text-slate-500">Loading…</p>
   if (!session) return <Navigate to="/login" replace state={{ from: location.pathname }} />
   return <Outlet />
 }
@@ -15,7 +15,7 @@ export function RequireAuth() {
 // (This only hides the page: the database rules are what really protect the data.)
 export function RequireManager() {
   const { profile, isManager } = useAuth()
-  if (!profile) return <p className="p-8 text-gray-500">Loading…</p>
+  if (!profile) return <p className="p-8 text-slate-500">Loading…</p>
   if (!isManager) return <Navigate to="/" replace />
   return <Outlet />
 }
@@ -23,7 +23,7 @@ export function RequireManager() {
 // Pages like /login and /signup: if you are already logged in, go to the app.
 export function RedirectIfLoggedIn() {
   const { session, loading } = useAuth()
-  if (loading) return <p className="p-8 text-gray-500">Loading…</p>
+  if (loading) return <p className="p-8 text-slate-500">Loading…</p>
   if (session) return <Navigate to="/" replace />
   return <Outlet />
 }
