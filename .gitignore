@@ -26,3 +26,6 @@ Thumbs.db
 
 # Local login details for graders (never commit)
 gdm/
+
+# Supabase CLI working files
+supabase/.temp/
