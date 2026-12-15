@@ -197,4 +197,4 @@ Optional and ungraded. An employee can attach one screenshot to a use case on th
 
 Setup, once: run `supabase/migrations/20261209220000_use_case_images.sql` in the SQL editor (it creates the bucket, the storage policies and the `image_path` column), then `security_checks.sql` (all PASS). Run the migration before merging the app change, because the app reads `image_path`.
 
-Replacing uploads the new file, saves it on the use case, then deletes the old file. Deleting a use case deletes its file first (from the app, because Supabase does not let SQL delete storage files).
+Replacing uploads the new file, saves it on the use case, then deletes the old file. Deleting a use case deletes the row first, then its file (from the app, because Supabase does not let SQL delete storage files). If removing the file fails, only an unused file is left behind.
