@@ -182,7 +182,7 @@ Then open http://localhost:5173. `npm run build` checks that the app builds the 
 
 Optional and ungraded. Each use case gets a category chosen by Claude.
 
-How it works: saving a use case (new, or title/problem changed) fires a database trigger, which sends the id, title and problem to the Edge Function `categorize-use-case` in the background (pg_net). The request carries a shared secret that lives in Supabase Vault (`categorize_webhook_secret`) and in the Edge Function secrets (`CATEGORIZE_WEBHOOK_SECRET`). The function asks Claude (`claude-opus-5-5`, low effort, answer limited to the seven categories) and writes the category back. Until then the app shows "Categorizing…".
+How it works: saving a use case (new, or title/problem changed) fires a database trigger, which sends the id, title and problem to the Edge Function `categorize-use-case` in the background (pg_net). The request carries a shared secret that lives in Supabase Vault (`categorize_webhook_secret`) and in the Edge Function secrets (`CATEGORIZE_WEBHOOK_SECRET`). The function asks Claude (`claude-haiku-5-5`, low effort, answer limited to the seven categories) and writes the category back. Until then the app shows "Categorizing…".
 
 Setup, once:
 1. Run `supabase/migrations/20261209210000_auto_category.sql` in the SQL editor.
