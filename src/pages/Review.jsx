@@ -25,6 +25,8 @@ export default function Review() {
   }, [])
 
   useEffect(() => {
+    // Ignore answers that arrive after the filters have changed again.
+    let ignore = false
     let query = supabase
       .from('use_cases')
       .select(`id, title, problem, ai_tool, category, hours_saved_per_week, status, manager_comment, image_path, created_at,
@@ -34,13 +36,17 @@ export default function Review() {
     if (departmentFilter) query = query.eq('department_id', departmentFilter)
     if (categoryFilter) query = query.eq('category', categoryFilter)
     query.then(({ data, error }) => {
+      if (ignore) return
       if (error) setError(error.message)
       else {
         setError('')
         setUseCases(data)
-        signedUrls(data.map((u) => u.image_path)).then(setImageUrls).catch(() => {})
+        signedUrls(data.map((u) => u.image_path))
+          .then((urls) => { if (!ignore) setImageUrls(urls) })
+          .catch(() => {})
       }
     })
+    return () => { ignore = true }
   }, [statusFilter, departmentFilter, categoryFilter])
 
   function handleSaved(updated) {
