@@ -182,7 +182,7 @@ Then open http://localhost:5173. `npm run build` checks that the app builds the 
 
 Optional and ungraded. Each use case gets a category chosen by Claude.
 
-How it works: saving a use case (new, or title/problem changed) fires a database trigger, which sends the id, title and problem to the Edge Function `categorize-use-case` in the background (pg_net). The request carries a shared secret that lives in Supabase Vault (`categorize_webhook_secret`) and in the Edge Function secrets (`CATEGORIZE_WEBHOOK_SECRET`). The function asks Claude (`claude-opus-5-5`, low effort, answer limited to the seven categories) and writes the category back. Until then the app shows "Categorizing…".
+How it works: saving a use case (new, or title/problem changed) fires a database trigger, which sends the id, title and problem to the Edge Function `categorize-use-case` in the background (pg_net). The request carries a shared secret that lives in Supabase Vault (`categorize_webhook_secret`) and in the Edge Function secrets (`CATEGORIZE_WEBHOOK_SECRET`). The function asks Claude (`claude-haiku-5-5`, low effort, answer limited to the seven categories) and writes the category back. Until then the app shows "Categorizing…".
 
 Setup, once:
 1. Run `supabase/migrations/20261209210000_auto_category.sql` in the SQL editor.
@@ -197,4 +197,4 @@ Optional and ungraded. An employee can attach one screenshot to a use case on th
 
 Setup, once: run `supabase/migrations/20261209220000_use_case_images.sql` in the SQL editor (it creates the bucket, the storage policies and the `image_path` column), then `security_checks.sql` (all PASS). Run the migration before merging the app change, because the app reads `image_path`.
 
-Replacing uploads the new file, saves it on the use case, then deletes the old file. Deleting a use case deletes its file first (from the app, because Supabase does not let SQL delete storage files).
+Replacing uploads the new file, saves it on the use case, then deletes the old file. Deleting a use case deletes the row first, then its file (from the app, because Supabase does not let SQL delete storage files). If removing the file fails, only an unused file is left behind.

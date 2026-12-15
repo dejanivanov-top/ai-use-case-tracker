@@ -25,7 +25,8 @@ const CATEGORIES = [
 ] as const;
 type Category = (typeof CATEGORIES)[number];
 
-const MODEL = "claude-opus-5-5";
+// Haiku: picking one of seven categories is a simple task, and Haiku is far cheaper than Opus.
+const MODEL = "claude-haiku-5-5";
 
 const SYSTEM_PROMPT = `You sort short descriptions of how employees use AI at work into one category.
 
@@ -66,9 +67,6 @@ async function categorize(title: string, problem: string): Promise<Category> {
         },
       },
     },
-    // If Claude declines for a safety reason, let the API retry on a fallback model.
-    betas: ["server-side-fallback-2026-07-01"],
-    fallbacks: "default",
     system: SYSTEM_PROMPT,
     messages: [{
       role: "user",
