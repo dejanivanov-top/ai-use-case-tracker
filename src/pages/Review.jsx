@@ -5,7 +5,7 @@ import ImageThumb from '../components/ImageThumb'
 import PageHeader from '../components/PageHeader'
 import StatusBadge from '../components/StatusBadge'
 import { CATEGORIES, STATUSES } from '../lib/constants'
-import { signedUrls } from '../lib/images'
+import { useCategoryRecheck, useImageUrls } from '../lib/listHooks'
 import { supabase } from '../lib/supabase'
 
 // Manager only: every use case from every employee, with filters,
@@ -17,7 +17,9 @@ export default function Review() {
   const [departmentFilter, setDepartmentFilter] = useState('')
   const [categoryFilter, setCategoryFilter] = useState('')
   const [error, setError] = useState('')
-  const [imageUrls, setImageUrls] = useState({})
+  const imageUrls = useImageUrls(useCases)
+  // Reloads the list every few seconds while a category is still on its way.
+  const recheck = useCategoryRecheck(useCases)
 
   useEffect(() => {
     supabase.from('departments').select('id, name').order('name')
@@ -41,13 +43,10 @@ export default function Review() {
       else {
         setError('')
         setUseCases(data)
-        signedUrls(data.map((u) => u.image_path))
-          .then((urls) => { if (!ignore) setImageUrls(urls) })
-          .catch(() => {})
       }
     })
     return () => { ignore = true }
-  }, [statusFilter, departmentFilter, categoryFilter])
+  }, [statusFilter, departmentFilter, categoryFilter, recheck])
 
   function handleSaved(updated) {
     setUseCases((list) => list.map((u) => (u.id === updated.id ? { ...u, ...updated } : u)))

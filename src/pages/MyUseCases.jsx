@@ -5,14 +5,17 @@ import { ErrorMessage } from '../components/AuthCard'
 import CategoryBadge from '../components/CategoryBadge'
 import ImageThumb from '../components/ImageThumb'
 import StatusBadge from '../components/StatusBadge'
-import { deleteImage, signedUrls } from '../lib/images'
+import { deleteImage } from '../lib/images'
+import { useCategoryRecheck, useImageUrls } from '../lib/listHooks'
 import { supabase } from '../lib/supabase'
 
 export default function MyUseCases() {
   const { user, profile } = useAuth()
   const [useCases, setUseCases] = useState(null)
   const [error, setError] = useState('')
-  const [imageUrls, setImageUrls] = useState({})
+  const imageUrls = useImageUrls(useCases)
+  // Reloads the list every few seconds while a category is still on its way.
+  const recheck = useCategoryRecheck(useCases)
 
   useEffect(() => {
     // Only this user's own rows. (Managers can read everyone's, so we filter here too.)
@@ -24,9 +27,8 @@ export default function MyUseCases() {
       .then(({ data, error }) => {
         if (error) return setError(error.message)
         setUseCases(data)
-        signedUrls(data.map((u) => u.image_path)).then(setImageUrls).catch(() => {})
       })
-  }, [user.id])
+  }, [user.id, recheck])
 
   async function handleDelete(useCase) {
     if (!window.confirm(`Delete "${useCase.title}"? This cannot be undone.`)) return
