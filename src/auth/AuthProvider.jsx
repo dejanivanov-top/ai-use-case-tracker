@@ -7,6 +7,7 @@ const AuthContext = createContext(null)
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(null)
   const [profile, setProfile] = useState(null)
+  const [profileError, setProfileError] = useState('')
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -22,22 +23,30 @@ export function AuthProvider({ children }) {
 
   const userId = session?.user?.id
   useEffect(() => {
-    if (!userId) {
-      setProfile(null)
-      return
-    }
+    // Forget the previous user's profile straight away, so their role never carries over.
+    setProfile(null)
+    setProfileError('')
+    if (!userId) return
+    // Ignore a slow answer for a user who is no longer logged in.
+    let ignore = false
     supabase
       .from('profiles')
       .select('id, full_name, role, department_id, departments(name)')
       .eq('id', userId)
       .single()
-      .then(({ data }) => setProfile(data))
+      .then(({ data, error }) => {
+        if (ignore) return
+        if (error) setProfileError(error.message)
+        else setProfile(data)
+      })
+    return () => { ignore = true }
   }, [userId])
 
   const value = {
     session,
     user: session?.user ?? null,
     profile,
+    profileError,
     isManager: profile?.role === 'manager',
     loading,
     signOut: () => supabase.auth.signOut(),

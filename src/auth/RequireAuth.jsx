@@ -14,7 +14,8 @@ export function RequireAuth() {
 // Manager-only pages. Employees are sent back to their own list.
 // (This only hides the page: the database rules are what really protect the data.)
 export function RequireManager() {
-  const { profile, isManager } = useAuth()
+  const { profile, profileError, isManager } = useAuth()
+  if (profileError) return <p className="p-8 text-red-600">Could not load your profile: {profileError}. Please refresh the page.</p>
   if (!profile) return <p className="p-8 text-slate-500">Loading…</p>
   if (!isManager) return <Navigate to="/" replace />
   return <Outlet />

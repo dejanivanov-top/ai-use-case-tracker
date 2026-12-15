@@ -31,19 +31,16 @@ export default function MyUseCases() {
   async function handleDelete(useCase) {
     if (!window.confirm(`Delete "${useCase.title}"? This cannot be undone.`)) return
     setError('')
-    // Delete the screenshot file first. The database cannot delete storage files itself.
-    try {
-      await deleteImage(useCase.image_path)
-    } catch (e) {
-      setError('Could not delete the screenshot: ' + e.message)
-      return
-    }
+    // Delete the row first: if that fails, the use case and its screenshot both stay intact.
     const { error } = await supabase.from('use_cases').delete().eq('id', useCase.id)
     if (error) {
       setError('Could not delete: ' + error.message)
       return
     }
     setUseCases((list) => list.filter((u) => u.id !== useCase.id))
+    // Then remove the screenshot file (the database cannot delete storage files itself).
+    // If this fails, only an unused file is left behind, so we do not bother the user.
+    deleteImage(useCase.image_path).catch(() => {})
   }
 
   const total = useCases?.length ?? 0
