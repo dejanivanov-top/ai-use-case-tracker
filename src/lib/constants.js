@@ -13,3 +13,7 @@ export const STATUS_COLORS = {
   'In use': 'text-stamp-inuse',
   Rejected: 'text-stamp-rejected',
 }
+
+// Supabase gives no error when an update or delete matches no row (deleted meanwhile,
+// or blocked by the security rules). So we ask for the row back and show this if none comes.
+export const NO_ROW_MESSAGE = 'this use case no longer exists, or you are not allowed to change it. Refresh the page.'
