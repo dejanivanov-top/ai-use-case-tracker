@@ -1,28 +1,192 @@
 @import "tailwindcss";
 
-/* Business look: deep navy brand colour, Inter, quiet slate greys. */
-@theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+/* Time cards: every use case is a punched card, one hole is one hour, the status is a stamp.
+   Each theme sets the same seven colours. src/lib/themes.test.js checks that text stays readable. */
+[data-theme='turquoise'] {
+  --t-field: #2BD9C6; --t-deep: #073B4C; --t-ink: #062F3D; --t-accent: #FFD84D;
+  --t-soft: #D3F7F2; --t-line: #A9DDD6; --t-muted: #3C6470;
+}
+[data-theme='cyan'] {
+  --t-field: #38D3F8; --t-deep: #132A6B; --t-ink: #0F2157; --t-accent: #FF8A66;
+  --t-soft: #DAF5FE; --t-line: #A8D8EA; --t-muted: #465580;
+}
+[data-theme='plum'] {
+  --t-field: #17D4DC; --t-deep: #43125C; --t-ink: #34104A; --t-accent: #FFB3E0;
+  --t-soft: #D5F7F8; --t-line: #A5DADF; --t-muted: #66507A;
+}
 
-  --color-brand-50: #eef3fb;
-  --color-brand-100: #dbe5f6;
-  --color-brand-200: #b6c9ec;
-  --color-brand-300: #87a5dc;
-  --color-brand-400: #557bc6;
-  --color-brand-500: #2f5aad;
-  --color-brand-600: #204894;
-  --color-brand-700: #1a3b7b;
-  --color-brand-800: #152f62;
-  --color-brand-900: #0f2147;
-  --color-brand-950: #0a1631;
+@theme {
+  --font-sans: "Gabarito", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* The stamps are the same in every theme. */
+  --color-stamp-inuse: #08724F;
+  --color-stamp-testing: #A34B00;
+  --color-stamp-rejected: #C01F46;
+  --color-stamp-idea: #3B4FB8;
+}
+@theme inline {
+  --color-field: var(--t-field);
+  --color-deep: var(--t-deep);
+  --color-ink: var(--t-ink);
+  --color-accent: var(--t-accent);
+  --color-soft: var(--t-soft);
+  --color-line: var(--t-line);
+  --color-muted: var(--t-muted);
 }
 
 @layer base {
-  html {
-    font-feature-settings: "cv11", "ss01";
-    -webkit-font-smoothing: antialiased;
+  body { @apply bg-field font-sans text-[17px] leading-snug text-ink; }
+  button, select, summary { cursor: pointer; }
+  button:disabled { cursor: default; }
+  :focus-visible { outline: 3px solid var(--t-ink); outline-offset: 3px; }
+  .on-deep :focus-visible { outline-color: #fff; }
+  h1 { font-size: clamp(2rem, min(4.4vw, 8vh), 5.25rem); line-height: 1; letter-spacing: -0.025em; font-weight: 700; text-wrap: balance; }
+  h1:focus { outline: none; }
+  h2 { font-size: clamp(1.5rem, 2vw, 2.1rem); line-height: 1.1; letter-spacing: -0.01em; font-weight: 700; }
+  ::placeholder { color: var(--t-muted); opacity: 1; }
+}
+
+@layer components {
+  /* ---------- Frame ---------- */
+  .app { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+  .wrap { position: relative; width: 100%; max-width: 1560px; margin-inline: auto; padding-inline: clamp(16px, 4vw, 72px); }
+  .nav-link { border-radius: 5px; padding: 8px 14px; font-weight: 600; }
+  .nav-link:hover { background: rgb(255 255 255 / 0.4); }
+  .nav-link[aria-current] { background: #fff; }
+  .page-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 14px 28px; padding-block: clamp(12px, 2.4vh, 34px) clamp(16px, 2.8vh, 34px); }
+  .lead { margin-top: 8px; max-width: 48ch; font-size: clamp(1.0625rem, 1.3vw, 1.375rem); }
+
+  /* ---------- Pieces ---------- */
+  .card { background: #fff; color: var(--t-ink); clip-path: polygon(0 0, calc(100% - 28px) 0, 100% 28px, 100% 100%, 0 100%); }
+  .btn { display: inline-block; border-radius: 6px; background: var(--t-ink); padding: 11px 22px; color: #fff; font-size: 1.125rem; font-weight: 600; text-align: center; transition: background 0.15s; }
+  .btn:hover:not(:disabled) { background: var(--t-deep); }
+  .btn:disabled { opacity: 0.5; }
+  .link { padding: 4px 2px; font-weight: 600; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  .link:hover { text-decoration-thickness: 3px; }
+  .label { display: block; font-weight: 600; }
+  .hint { color: var(--t-muted); font-size: 1rem; font-weight: 400; }
+  .input { display: block; width: 100%; min-width: 0; margin-top: 6px; border: 2px solid var(--t-ink); border-radius: 6px; background: #fff; padding: 9px 12px; font-weight: 400; }
+  .input:focus { outline: 4px solid var(--t-accent); outline-offset: 0; }
+  .note { background: var(--t-soft); padding: 10px 14px; overflow-wrap: anywhere; }
+  .stamp { display: inline-block; flex: none; border: 3px solid; border-radius: 5px; padding: 2px 12px; font-size: 1.15rem; font-weight: 800; white-space: nowrap; transform: rotate(-4deg); }
+
+  .holes { --size: 23px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .hole { width: var(--size); height: var(--size); flex: none; border: 2px solid var(--t-line); border-radius: 50%; background: linear-gradient(90deg, var(--t-ink) var(--fill), transparent var(--fill)); }
+  .hole.punched { border-color: var(--t-ink); }
+  button.hole:hover { border-color: var(--t-ink); }
+
+  /* ---------- Log in and Sign up ---------- */
+  .clock-page { display: grid; flex: 1; align-items: center; gap: 16px; padding-block: 0 22px; }
+  .clock { position: relative; width: 100%; max-width: 540px; justify-self: center; }
+  .clock-box { position: relative; z-index: 1; display: flex; align-items: center; gap: 18px; border-radius: 18px 18px 8px 8px; background: var(--t-deep); padding: 14px 24px 24px; color: #fff; }
+  .clock-slot { position: absolute; inset: auto 14px 0; height: 12px; border-radius: 6px 6px 0 0; background: rgb(0 0 0 / 0.45); }
+  .clock-lamp { position: absolute; top: 20px; right: 26px; width: 17px; height: 17px; border-radius: 50%; background: var(--t-accent); }
+  .clock-feed { overflow: hidden; }
+  .clock-paper { position: relative; background: #fff; padding: 20px clamp(18px, 4vw, 28px); animation: feed 0.55s cubic-bezier(0.2, 0.8, 0.25, 1) backwards; }
+  .clock-paper.leaving { animation: leave 0.5s 0.7s ease-in forwards; }
+  .clocked-in { position: absolute; top: 18px; right: 26px; border: 4px solid; border-radius: 6px; background: #fff; padding: 2px 14px; color: var(--color-stamp-inuse); font-size: 1.6rem; font-weight: 800; transform: rotate(-8deg); animation: stamp 0.16s ease-in backwards; }
+
+  /* ---------- My use cases and the form ---------- */
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr)); gap: 20px; padding-bottom: 40px; }
+  .use-case { display: flex; flex-direction: column; min-height: clamp(230px, 38vh, 340px); padding: 24px; }
+  .use-case h2 { font-size: 1.5rem; line-height: 1.12; padding-right: 14px; overflow-wrap: anywhere; }
+  .form-card { display: grid; gap: clamp(14px, 2.2vh, 24px); margin-bottom: 24px; padding: clamp(20px, 3.2vh, 40px) clamp(20px, 2.6vw, 44px); }
+  .form-side { display: grid; align-content: start; gap: clamp(12px, 2vh, 22px); }
+  .dialog { width: min(440px, calc(100vw - 32px)); margin: auto; padding: 28px; }
+  .dialog::backdrop { background: var(--t-deep); opacity: 0.75; }
+
+  /* ---------- Review ---------- */
+  .filters { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+  .filters .label { flex: 1 1 40%; min-width: 0; font-size: 1rem; }
+  .filters .input { margin-top: 4px; border-color: transparent; }
+  .split { display: grid; gap: 22px; padding-bottom: 20px; }
+  .list { display: grid; align-content: start; gap: 7px; background: var(--t-field); }
+  .list-item { display: grid; width: 100%; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; border-radius: 5px; background: var(--t-soft); padding: 12px 16px; text-align: left; }
+  .list-item:hover { background: #fff; }
+  .list-item:focus-visible { outline-offset: -3px; }
+  .list-item[aria-current] { background: var(--t-ink); color: #fff; }
+  .list-item[aria-current]:focus-visible { outline-color: var(--t-accent); }
+  .detail { --pad: clamp(20px, 3vh, 38px); padding: var(--pad); }
+  .detail h2 { padding-right: 20px; overflow-wrap: anywhere; }
+  .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; margin-block: 14px; }
+  .facts dt { color: var(--t-muted); font-size: 1rem; }
+  .facts dd { font-size: 1.1rem; font-weight: 600; overflow-wrap: anywhere; }
+  .decide { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 12px 14px; margin: 18px calc(var(--pad) * -1) calc(var(--pad) * -1); background: var(--t-soft); padding: 16px var(--pad) 20px; }
+  .status-pick { border: 3px solid var(--t-line); border-radius: 6px; background: #fff; padding: 7px 14px; font-weight: 700; transition: transform 0.12s; }
+  .status-pick:hover { border-color: currentColor; }
+  .status-pick[aria-pressed='true'] { border-color: currentColor; transform: rotate(-3deg); }
+
+  /* ---------- Dashboard ---------- */
+  .hero { display: grid; align-items: center; gap: 24px; padding-block: clamp(10px, 2vh, 40px) clamp(22px, 4vh, 64px); }
+  .hero-card { padding: clamp(12px, 2vh, 28px) clamp(18px, 2.2vw, 40px); }
+  .hero-row { display: grid; grid-template-columns: 80px minmax(0, 1fr) auto; align-items: center; gap: 14px; border-bottom: 2px solid var(--t-soft); padding-block: clamp(6px, 1.25vh, 16px); font-weight: 600; }
+  .hero-row:last-child { border: 0; }
+  .hero-row .holes { --size: clamp(12px, 1.65vw, 30px); gap: 4px; }
+  .band { position: relative; flex: 1; background: var(--t-deep); padding-block: clamp(20px, 3.2vh, 56px); color: #fff; }
+  .band-cols { display: grid; gap: 30px; }
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  .tile { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; background: #fff; padding: clamp(8px, 1.4vh, 20px) 18px; color: var(--t-ink); }
+  .tile-number { font-size: clamp(2rem, 5vh, 3.4rem); font-weight: 700; line-height: 1; }
+  .bar-row { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; align-items: center; gap: 14px; margin-top: clamp(7px, 1.2vh, 16px); font-size: 1.1rem; font-weight: 600; }
+  .bar { height: clamp(18px, 2.8vh, 30px); background: var(--t-accent); }
+
+  /* ---------- Screen sizes ---------- */
+  @media (max-width: 960px) {
+    .filters { width: 100%; }
+    /* Review shows the list or the details, not both. */
+    .split.open .list, .split:not(.open) .detail { display: none; }
   }
-  body {
-    @apply bg-slate-100 text-slate-900;
+  @media (min-width: 480px) {
+    .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; }
+    .clock-box { margin-inline: -8px; }
   }
+  @media (min-width: 621px) {
+    .hero-row { grid-template-columns: 104px minmax(0, 1fr) auto; font-size: 1.15rem; }
+    .hero-row .holes { gap: 6px; }
+    .filters .label { flex: 1 1 150px; }
+  }
+  @media (min-width: 961px) {
+    .clock-page { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 56px; }
+    .clock-box { margin-inline: -22px; }
+    .form-card { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: clamp(28px, 4vw, 72px); }
+    .form-side:nth-child(2) { grid-row: span 2; }
+    .form-actions { align-self: end; }
+    .split { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; }
+    .facts { grid-template-columns: repeat(5, auto); }
+    .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 48px; }
+    .hero-card { transform: rotate(1.2deg); }
+    .band-cols { grid-template-columns: 1fr 1fr; gap: 64px; }
+  }
+  /* Review fills the screen: only the list and a long text scroll. */
+  @media (min-width: 961px) and (min-height: 600px) {
+    .app-fit { height: 100vh; height: 100dvh; }
+    .app-fit main { min-height: 0; }
+    .app-fit .split { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr); }
+    .app-fit .list { max-height: 100%; overflow: auto; }
+    .app-fit .detail { max-height: 100%; overflow: auto; }
+    .app-fit .decide { position: sticky; bottom: calc(var(--pad) * -1); }
+  }
+  @media (min-width: 961px) and (max-height: 700px) {
+    .hero { padding-bottom: 18px; }
+    .hero-card { padding: 10px 24px; }
+    .hero-row { padding-block: 3px; }
+    .band { padding-block: 14px 8px; }
+    .bar-row { margin-top: 4px; }
+    .page-head { padding-bottom: 14px; }
+    .form-card { margin-bottom: 14px; }
+    .facts { margin-block: 8px; }
+    .decide { margin-top: 12px; padding-block: 10px 14px; gap: 8px 14px; }
+  }
+  @media (min-width: 1700px) {
+    body { font-size: 19px; }
+    .clock { max-width: 640px; }
+    .use-case h2 { font-size: 1.7rem; }
+  }
+}
+
+@keyframes feed { from { transform: translateY(-101%); } }
+@keyframes leave { to { transform: translateY(-101%); } }
+@keyframes stamp { from { opacity: 0; transform: rotate(-8deg) scale(1.7); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation: none !important; transition: none !important; }
 }
