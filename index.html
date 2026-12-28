@@ -1,13 +1,20 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="turquoise">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      // Use the saved theme before the page appears, so the default never flashes. See src/lib/themes.js.
+      try {
+        const theme = localStorage.getItem('theme')
+        if (['turquoise', 'cyan', 'plum'].includes(theme)) document.documentElement.dataset.theme = theme
+      } catch {}
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <meta name="theme-color" content="#0a1631" />
+    <link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400..800&display=swap" rel="stylesheet" />
+    <meta name="theme-color" content="#2BD9C6" />
     <title>AI Use-Case Tracker</title>
   </head>
   <body>

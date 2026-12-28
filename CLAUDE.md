@@ -9,6 +9,8 @@ A small web app for a class project. Employees log how they use AI at work, a ma
 - **Protecting status, manager_comment and role:** a guard trigger in the database (see Security).
 - **Cost:** everything runs on free tiers (Supabase, Netlify, GitHub), except the optional AI category (stretch goal), which pays the Anthropic API per use case (well under a cent each).
 - **Frontend:** Vite + React + `@supabase/supabase-js`, styled with Tailwind CSS.
+- **Look:** time cards. A use case is a punched card (one hole is one hour), the status is a stamp, and Log in is a punch clock. Three themes to choose from in the footer: Turquoise (default), Cyan, Aqua and plum. The choice is remembered in the browser, not in the account. Design and mockup: `docs/superpowers/specs/2026-12-28-time-card-redesign-*`.
+- **Screen sizes:** pages fit the screen without scrolling where they can (from 1366 x 650 with the sample data) and never scroll sideways.
 - **Sign-up form:** asks for email, password, full name and department; name and department are saved to the user's profile.
 
 ## Roles
@@ -27,6 +29,7 @@ All of these must work on the live Netlify link.
 ### Authentication
 - Sign up and log in with email and password. Log out.
 - Pages behind login redirect to the login page when the user is not logged in.
+- The login page shows the email and password of a demo manager account, so the grader can test both roles (class rule). They come from `VITE_DEMO_MANAGER_EMAIL` and `VITE_DEMO_MANAGER_PASSWORD`, set in Netlify and `.env.local`, never in the code. Everyone can see them, so this account must not belong to a real person.
 
 ### Employee: My use cases
 - List of the logged-in user's own use cases, newest first, showing title, AI tool, hours saved per week and status.
@@ -127,6 +130,9 @@ Both must fail. Repeat the checks after every change to the database rules.
 - `src/lib/supabase.js`: the one Supabase client.
 - `src/auth/`: who is logged in (`AuthProvider`, `useAuth()` gives `user`, `profile`, `isManager`) and the login guard (`RequireAuth`).
 - `src/pages/`: one file per page. `src/components/`: shared pieces such as the header/footer `Layout`.
+- `src/index.css`: the theme colours and the shared looks (card, stamp, holes, buttons). Use the theme colours (`text-ink`, `bg-field`, `bg-accent`…), never fixed ones.
+- `src/lib/themes.js` (themes; `index.html` repeats the ids to avoid a flash) and `src/lib/holes.js` (hole calculations). Both are tested, including text contrast in every theme.
+- `src/components/HoleBackground.jsx`: the holes behind every page. Put `data-clear` on text that sits directly on the background, so no holes are drawn behind it.
 - `public/_redirects` (`/* /index.html 200`): tells Netlify to send every URL to the app, so refreshing a page doesn't give a 404.
 - `netlify.toml`: Netlify build settings (`npm run build`, publish `dist`, Node 22).
 - `supabase/functions/categorize-use-case/`: the Edge Function that asks Claude for a category (stretch goal). `supabase/config.toml` turns off its login check, because the database calls it with a shared secret instead.
@@ -148,11 +154,11 @@ npm install
 npm run dev
 ```
 
-Then open http://localhost:5173. `npm run build` checks that the app builds the way Netlify will build it. `npm test` runs the dashboard calculation tests.
+Then open http://localhost:5173. `npm run build` checks that the app builds the way Netlify will build it. `npm test` runs the tests (dashboard numbers, holes, themes, screenshot rules).
 
 ## Custom skills
 
-- `.claude/skills/new-dashboard-card/SKILL.md`: how to add a number to the manager Dashboard (calculation in `src/lib/dashboard.js` with a test, card in `src/components/dashboard/`, only In use counts toward hours, check against SQL). All four dashboard cards were built with it. Use it for every new dashboard number.
+- `.claude/skills/new-dashboard-card/SKILL.md`: how to add a number to the manager Dashboard (calculation in `src/lib/dashboard.js` with a test, card in `src/components/dashboard/`, only In use counts toward hours, check against SQL). Use it for every new dashboard number.
 
 ## Build order
 

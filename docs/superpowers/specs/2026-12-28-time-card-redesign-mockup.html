@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Whole app, sized for every screen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400..800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#2BD9C6;--deep:#073B4C;--ink:#062F3D;--pop:#FFD84D;--soft:#D3F7F2;--line:#A9DDD6;--mute:#3C6470}
+[data-pal="2"]{--bg:#38D3F8;--deep:#132A6B;--ink:#0F2157;--pop:#FF8A66;--soft:#DAF5FE;--line:#A8D8EA;--mute:#465580}
+[data-pal="3"]{--bg:#17D4DC;--deep:#43125C;--ink:#34104A;--pop:#FFB3E0;--soft:#D5F7F8;--line:#A5DADF;--mute:#66507A}
+*{box-sizing:border-box}
+h1,h2,h3,p,ul,dl,dd{margin:0;padding:0}ul{list-style:none}
+body{margin:0;font-family:Gabarito,sans-serif;background:var(--bg);color:var(--ink);font-size:17px;line-height:1.4;min-height:100vh;display:flex;flex-direction:column}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.bar{font:15px system-ui,sans-serif;background:#fff;color:#1b2333;padding:9px 20px;display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;border-bottom:1px solid #ccd2de}
+.bar div{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.bar button{border:1px solid #b9c1d0;background:#fff;border-radius:7px;padding:6px 11px}
+.bar button[aria-pressed=true]{background:#1b2333;color:#fff;border-color:#1b2333}
+.bar i{display:inline-block;width:13px;height:13px;border-radius:3px;margin-right:3px;vertical-align:-2px}
+.wrap{width:100%;max-width:1200px;margin:0 auto;padding:0 32px}
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 8px;padding-top:20px;padding-bottom:20px}
+.logo{font-weight:750;font-size:21px;margin-right:auto}
+.nav button{background:none;border:0;padding:8px 14px;border-radius:5px;font-weight:600}
+.nav button:hover{background:#ffffff66}.nav button[aria-current]{background:#fff}
+.who{margin-left:18px;font-size:16px}
+.linkb{background:none;border:0;padding:6px 2px;font-weight:650;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
+main{flex:1;display:flex;flex-direction:column}
+h1{font-size:clamp(40px,4.9vw,64px);line-height:1;letter-spacing:-.025em;font-weight:750}
+h2{font-size:30px;line-height:1.1;font-weight:700;letter-spacing:-.01em}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:22px;padding-top:26px;padding-bottom:34px}
+.head p{font-size:20px;margin-top:12px;max-width:48ch}
+.btn{background:var(--ink);color:#fff;border:0;border-radius:6px;padding:13px 22px;font-weight:650;font-size:18px}
+.btn:hover{background:var(--deep)}.btn:disabled{opacity:.45;cursor:default}
+.card{background:#fff;color:var(--ink);clip-path:polygon(0 0,calc(100% - 28px) 0,100% 28px,100% 100%,0 100%);padding:28px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;padding-bottom:72px}
+.tc{display:flex;flex-direction:column;min-height:330px}
+.tc h3{font-size:24px;line-height:1.12;font-weight:700;padding-right:14px}
+.meta{color:var(--mute);margin:7px 0 16px}
+.holes{display:flex;gap:6px;flex-wrap:wrap}
+.holes>*{width:23px;height:23px;border-radius:50%;border:2px solid var(--line);padding:0;background:linear-gradient(90deg,var(--ink) var(--f,0%),transparent var(--f,0%))}
+.holes>.f{border-color:var(--ink)}
+.note{background:var(--soft);padding:11px 14px;margin-top:18px;font-size:16px}
+.foot{display:flex;align-items:center;gap:16px;margin-top:auto;padding-top:22px}
+.stamp{display:inline-block;border:3px solid;border-radius:5px;padding:3px 12px;font-weight:800;font-size:19px;transform:rotate(-4deg);white-space:nowrap}
+.foot .stamp{margin-right:auto}
+.In{color:#08724F}.Testing{color:#A34B00}.Rejected{color:#C01F46}.Idea{color:#3B4FB8}
+label{display:block;font-weight:650;font-size:17px}
+.in{display:block;width:100%;margin-top:7px;border:2px solid var(--ink);border-radius:6px;background:#fff;padding:11px 13px;font-weight:400}
+.in:focus{outline:4px solid var(--pop);outline-offset:0}
+.hint{color:var(--mute);font-size:16px;font-weight:400}
+.form{display:grid;gap:24px;max-width:820px;margin-bottom:72px;padding:38px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.drop{border:2px dashed var(--ink);border-radius:6px;padding:20px;margin-top:7px;background:var(--soft)}
+.punch{display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin-top:7px}
+.punch .in{width:104px;margin:0;font-size:24px;font-weight:700}
+.punch .holes>*{width:32px;height:32px}.punch .holes>*:hover{border-color:var(--ink)}
+/* Review */
+.filters{display:flex;flex-wrap:wrap;gap:16px;align-items:end;padding-bottom:22px}
+.filters label{min-width:180px}.filters .in{border-color:transparent}
+.filters p{margin-left:auto;font-weight:650;padding-bottom:12px}
+.split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:22px;align-items:start;padding-bottom:72px}
+.list{display:grid;gap:7px}
+.list button{width:100%;display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;text-align:left;background:var(--soft);border:0;padding:12px 16px;border-radius:5px}
+.list button:hover{background:#fff}
+.list button[aria-current]{background:var(--ink);color:#fff}
+.list b{display:block;font-size:18px;line-height:1.2;font-weight:650}
+.list small{font-size:15px;color:var(--mute)}.list [aria-current] small{color:#fff}
+.list em{font-style:normal;font-weight:700;font-size:15px}.list [aria-current] em{color:#fff}
+.detail{position:sticky;top:20px;padding:34px}
+.detail h2{font-size:34px;padding-right:20px}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:22px 0}
+.facts dt{color:var(--mute);font-size:16px}.facts dd{font-weight:650;font-size:18px}
+.decide{margin:24px -34px -34px;padding:24px 34px 30px;background:var(--soft);display:grid;gap:18px}
+.pick{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.pick button{background:#fff;border:2px solid var(--line);border-radius:6px;padding:9px 15px;font-weight:700}
+.pick button[aria-pressed=true]{border:3px solid;padding:8px 14px;transform:rotate(-3deg)}
+/* Dashboard */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:48px;align-items:center;padding-top:26px;padding-bottom:64px}
+.hero p{font-size:20px;margin-top:20px;max-width:32ch}
+.big{padding:26px 32px;transform:rotate(1.2deg)}
+.pr{display:grid;grid-template-columns:104px 1fr 48px;gap:14px;align-items:center;padding:13px 0;border-bottom:2px solid var(--soft);font-size:19px;font-weight:600}
+.pr:last-child{border:0}.pr strong{text-align:right;font-size:23px}
+.band{background:var(--deep);color:#fff;padding:54px 0 72px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:64px}
+.cnt{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px}
+.cnt div{background:#fff;padding:18px 20px;display:flex;align-items:center;justify-content:space-between}
+.cnt strong{font-size:48px;line-height:1;font-weight:750;color:var(--ink)}
+.tool{display:grid;grid-template-columns:92px 1fr 28px;gap:14px;align-items:center;font-size:19px;font-weight:600;margin-top:16px}
+.tool span{height:26px;background:var(--pop)}.tool strong{text-align:right;font-size:22px}
+/* Sign in */
+.auth{display:grid;grid-template-columns:1.1fr 1fr;gap:56px;align-items:center;flex:1;padding-top:26px;padding-bottom:72px}
+.auth>div>p{font-size:21px;margin-top:20px;max-width:34ch}
+.auth .deco{margin-top:34px}.auth .deco>*{width:34px;height:34px;border-color:var(--ink)}
+.auth form{display:grid;gap:19px;padding:38px}
+footer{background:var(--deep);color:#fff;font-size:16px}
+footer .wrap{padding-top:18px;padding-bottom:18px;display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between}
+@media(max-width:960px){.cards{grid-template-columns:1fr 1fr}.hero,.auth,.split,.cols{grid-template-columns:minmax(0,1fr);gap:30px}.detail{position:static}}
+@media(max-width:620px){.wrap{padding-left:18px;padding-right:18px}.cards,.two{grid-template-columns:minmax(0,1fr)}.tc{min-height:0}.form,.auth form,.detail{padding:26px 20px}.decide{margin:22px -20px -26px;padding:22px 20px 26px}.facts{grid-template-columns:1fr 1fr}.who{margin-left:0}.nav{order:3;width:100%}.nav button{padding:8px 10px}.big{padding:20px 18px;transform:none}.pr{grid-template-columns:82px 1fr 36px;gap:10px;font-size:17px}.big .holes{gap:4px}.big .holes>*{width:17px;height:17px}.cnt div{flex-direction:column;align-items:flex-start;gap:12px}.filters label{min-width:0;flex:1 1 40%}.filters p{margin:0}}
+@media(prefers-reduced-motion:no-preference){.pick button,.holes>*{transition:transform .12s,border-color .12s}}
+main{position:relative}
+canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+main>.wrap,main>.band{position:relative}
+.head>div,.hero>div:first-child{width:fit-content}
+.pc{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:56px;align-items:center;padding-bottom:22px;
+ & .sub{font-size:20px;margin-top:14px;max-width:32ch}
+ & form{display:grid;gap:14px} & h2{font-size:28px} & .in{height:44px;padding:8px 12px;margin-top:6px} & .btn{padding:11px 22px}
+ & .m{position:relative;max-width:540px;width:100%;justify-self:center}
+ & .box{position:relative;z-index:2;background:var(--deep);color:#fff;border-radius:18px 18px 8px 8px;padding:14px 24px 24px;display:flex;align-items:center;gap:18px;margin:0 -22px}
+ & .box svg{width:76px;height:76px;flex:none} & .box b{display:block;font-size:27px;line-height:1.05}
+ & .lamp{position:absolute;right:26px;top:20px;width:17px;height:17px;border-radius:50%;background:var(--pop)}
+ & .slot{position:absolute;left:14px;right:14px;bottom:0;height:12px;background:#000;opacity:.45;border-radius:6px 6px 0 0}
+ & .feed{overflow:hidden} & .paper{position:relative;background:#fff;padding:20px 28px;transition:transform .55s cubic-bezier(.2,.8,.25,1)} & .paper.inside{transform:translateY(-101%)}
+ & .stampin{position:absolute;right:26px;top:18px;border:4px solid #08724F;color:#08724F;border-radius:6px;font-weight:800;font-size:26px;padding:3px 14px;transform:rotate(-8deg) scale(1.7);opacity:0;transition:.16s ease-in} & .stampin.on{transform:rotate(-8deg);opacity:1}
+ & .pair{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}}
+@media(max-width:900px){.pc{grid-template-columns:minmax(0,1fr);gap:16px;& h1{font-size:34px} & .sub{display:none} & .box{margin:0}}}
+@media(max-width:480px){.pc .pair{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* sizes: follow both the width and the height of the screen */
+.wrap{max-width:1560px;padding-left:clamp(16px,4vw,72px);padding-right:clamp(16px,4vw,72px)}
+header .wrap{padding-top:clamp(10px,1.8vh,22px);padding-bottom:clamp(10px,1.8vh,22px)}
+h1,.pc h1{font-size:clamp(32px,min(4.4vw,8vh),84px)}
+.head{padding-top:clamp(12px,2.4vh,34px);padding-bottom:clamp(16px,2.8vh,34px);gap:14px 28px}.head p{margin-top:8px;font-size:clamp(17px,1.3vw,22px)}
+.cards{grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));padding-bottom:40px}.tc{min-height:clamp(230px,38vh,340px);padding:24px}
+footer .wrap{padding-top:11px;padding-bottom:11px}
+.form{max-width:none;grid-template-columns:minmax(0,1fr);padding:clamp(20px,3.2vh,40px) clamp(20px,2.6vw,44px);gap:clamp(14px,2.2vh,24px);margin-bottom:28px}
+.side{display:grid;gap:clamp(12px,2vh,22px);align-content:start}.form .in{padding-top:9px;padding-bottom:9px}.drop{padding:14px 18px}.acts{display:flex;gap:22px;align-items:center}
+.punch .holes>*{width:28px;height:28px}
+.hero{padding-top:clamp(10px,2vh,40px);padding-bottom:clamp(22px,4vh,64px)}.hero p{margin-top:12px;font-size:clamp(17px,1.3vw,22px)}
+.big{padding:clamp(12px,2vh,28px) clamp(18px,2.2vw,40px)}.pr{padding:clamp(6px,1.25vh,16px) 0}.big .holes>*{width:clamp(17px,1.65vw,30px);height:clamp(17px,1.65vw,30px)}
+.band{padding:clamp(20px,3.2vh,56px) 0 clamp(20px,3vh,56px)}h2{font-size:clamp(24px,2vw,34px)}
+.cnt{margin-top:14px;gap:10px}.cnt div{padding:clamp(8px,1.4vh,20px) 18px}.cnt strong{font-size:clamp(32px,5vh,54px)}.tool{margin-top:clamp(7px,1.2vh,16px);font-size:18px}.tool span{height:clamp(18px,2.8vh,30px)}
+.band .cols>div>div{margin-top:12px!important}
+.filters{padding-bottom:0;gap:12px}.filters label{min-width:150px;font-size:16px}.filters .in{padding:8px 10px;margin-top:4px}.filters p{margin-left:4px;padding-bottom:9px}
+.detail{padding:clamp(20px,3vh,38px)}.detail h2{font-size:clamp(24px,2.1vw,36px)}.facts{margin:14px 0;gap:10px 16px}.decide{margin:18px calc(clamp(20px,3vh,38px)*-1) calc(clamp(20px,3vh,38px)*-1);padding:18px clamp(20px,3vh,38px) 22px;gap:14px}
+@media(min-width:961px){.form{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:clamp(28px,4vw,72px)}.acts{grid-column:1/-1}.facts{grid-template-columns:repeat(5,auto)}}
+/* laptops and up: Review fills the screen, and only the list scrolls */
+@media(min-width:961px) and (min-height:600px){body.r{height:100vh}body.r main{min-height:0}.fit{flex:1;min-height:0;padding-bottom:20px;align-items:stretch;grid-template-rows:minmax(0,1fr)}.fit .list{overflow:auto;align-content:start;background:var(--bg)}.fit .detail{position:static;overflow:auto;display:flex;flex-direction:column;max-height:100%;align-self:start}.fit .decide{flex:none}}
+@media(min-width:1700px){body{font-size:19px}.pc .m{max-width:640px}label,.btn,.list b{font-size:19px}.list small,.list em{font-size:17px}.tc h3{font-size:27px}}
+@media(max-width:960px){.filters{width:100%}.filters label{flex:1 1 30%;min-width:0}.filters p{width:100%;padding:0;margin:0}}
+@media(max-width:620px){.nav{display:flex;justify-content:space-between}.nav button{padding:8px 9px}.filters label{flex:1 1 40%}.head .btn{width:100%}.facts{grid-template-columns:1fr 1fr}.pr{grid-template-columns:80px 1fr 34px}.big .holes>*{width:15px;height:15px}}
+.decide{grid-template-columns:minmax(0,1fr) auto;align-items:end}.decide>:first-child{grid-column:1/-1}
+@media(min-width:961px){.acts{grid-column:1;align-self:end}.form .side:nth-child(2){grid-row:span 2}}
+@media(min-width:961px) and (min-height:600px){.fit .decide{position:sticky;bottom:calc(clamp(20px,3vh,38px)*-1)}}
+@media(min-width:961px) and (max-height:700px){.pr{padding:3px 0}.big{padding:10px 24px}.band{padding:14px 0 12px}.hero{padding-bottom:18px}.tool{margin-top:4px;font-size:17px}.head{padding-bottom:14px}.facts{margin:10px 0}.detail p{margin-top:12px!important}.decide{margin-top:12px;padding-top:12px;padding-bottom:16px;gap:10px}.form{margin-bottom:16px}}
+</style>
+</head>
+<body data-pal="1">
+<div class="bar">
+  <div id="pages"></div>
+  <div id="pals"></div>
+</div>
+<header><div class="wrap" id="top"></div></header>
+<main id="main"></main>
+<footer><div class="wrap"><span>AI Use-Case Tracker</span><span style="text-decoration:underline">Source code on GitHub</span></div></footer>
+<script>
+const C=[ // title, problem, tool, department, author, hours, status, comment, category
+['Write PowerShell scripts for laptop setup','Setting up each new laptop by hand took half a day.','Copilot','IT','Tom Horvat',3,'Idea','','Coding'],
+['Generate campaign image ideas','Briefing the designer needs visual ideas we did not have.','Gemini','Marketing','Lena Novak',1.5,'Idea','','Other'],
+['Answer common policy questions','The same holiday and sick-leave questions arrive by email every day.','Claude','HR','Sara Jovanovic',4,'Testing','Make sure answers link to the policy page.','Customer support'],
+['Write Excel formulas','Complex lookups and pivots took long to build and debug.','Copilot','Finance','Ivan Kovac',2,'Testing','','Analysis'],
+['Prepare account briefs before meetings','Collecting news and history about a client before a meeting was slow.','Copilot','Sales','Marko Ilic',2,'Testing','Check the facts it pulls in.','Research'],
+['Auto-approve expense reports','Wanted AI to approve small expenses without a person checking.','Other','Finance','Ivan Kovac',3,'Rejected','Approvals must stay with a person for audit reasons.','Automation'],
+['Explain error logs','Reading long stack traces to find the cause of support tickets.','Claude','IT','Tom Horvat',5,'In use','','Coding'],
+['Summarise long RFP documents','Tender documents are 60+ pages; finding the requirements took hours.','Claude','Sales','Ana Petrova',4,'In use','','Analysis'],
+['First drafts of social media posts','We need 15 posts a week and the blank page slows us down.','ChatGPT','Marketing','Lena Novak',5,'In use','','Writing'],
+['Draft follow-up emails after calls','Writing a personal follow-up after every sales call took most of Friday afternoon.','ChatGPT','Sales','Ana Petrova',3,'In use','Great, share the prompt with the team.','Writing'],
+['Draft job descriptions','Each new job ad took two to three hours to write from scratch.','ChatGPT','HR','Sara Jovanovic',2.5,'In use','','Writing'],
+['Explain budget variances in plain words','Monthly variance comments for department heads took a full day.','Claude','Finance','Ivan Kovac',6,'In use','Approved for the monthly close.','Writing']
+].map((r,id)=>({id,title:r[0],problem:r[1],tool:r[2],dept:r[3],author:r[4],h:r[5],status:r[6],note:r[7],cat:r[8]}));
+const PAGES={login:'Log in',signup:'Sign up',mine:'My use cases',form:'New use case',review:'Review',dash:'Dashboard'};
+const PALS={1:['Turquoise','#2BD9C6','#073B4C','#FFD84D'],2:['Cyan','#38D3F8','#132A6B','#FF8A66'],3:['Aqua and plum','#17D4DC','#43125C','#FFB3E0']};
+const ST=['Idea','Testing','In use','Rejected'],DE=['Sales','Marketing','Finance','HR','IT'],TO=['ChatGPT','Claude','Copilot','Gemini','Other'],CA=['Writing','Analysis','Customer support','Coding','Research','Automation','Other'];
+const $=s=>document.querySelector(s);
+let page='dash',sel=0,f={s:'',d:'',c:''},draft=null,hours=3;
+const fill=(h,i)=>Math.max(0,Math.min(1,h-i))*100;
+const holes=(h,m=8)=>`<div class="holes" aria-hidden="true">${Array.from({length:Math.max(m,Math.ceil(h))},(_,i)=>`<i class="${h>i?'f':''}" style="--f:${fill(h,i)}%"></i>`).join('')}</div>`;
+const stamp=s=>`<span class="stamp ${s}">${s}</span>`;
+const opts=(a,x,all)=>(all?`<option value="">${all}</option>`:'')+a.map(o=>`<option ${o===x?'selected':''}>${o}</option>`).join('');
+const clock=u=>`<div class="wrap pc"><div data-mask style="justify-self:start"><h1>${u?'Get your own time card':'Clock in, and see what AI saved you'}</h1><p class="sub">Log how you use AI at work, and see the hours add up.</p></div><div class="m"><div class="box"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#fff"/>${Array.from({length:12},(_,i)=>`<circle cx="50" cy="12" r="3" fill="var(--deep)" transform="rotate(${i*30} 50 50)"/>`).join('')}<g stroke="var(--deep)" stroke-linecap="round"><line id="hh" x1="50" y1="50" x2="50" y2="28" stroke-width="7"/><line id="mm" x1="50" y1="50" x2="50" y2="18" stroke-width="5"/></g><line id="ss" x1="50" y1="56" x2="50" y2="16" stroke="var(--pop)" stroke-width="2.5"/></svg><div><b id="t"></b><span id="d"></span></div><i class="lamp"></i><i class="slot"></i></div><div class="feed"><div class="paper inside"><form onsubmit="clockIn();return false"><h2>${u?'Sign up':'Log in'}</h2>${u?`<div class="pair"><label>Full name<input class="in"></label><label>Department<select class="in">${opts(DE,'','Choose one')}</select></label>`:''}<label>Email<input class="in" type="email"></label><label>Password${u?' <span class="hint">(6 or more characters)</span>':''}<input class="in" type="password"></label>${u?'</div>':''}<button class="btn">${u?'Sign up':'Log in'}</button><p>${u?'Already have an account?':'No account yet?'} <button type="button" class="linkb" onclick="go('${u?'login':'signup'}')">${u?'Log in':'Sign up'}</button></p></form><div class="stampin">Clocked in</div></div></div></div></div>`;
+function clockIn(){$('.stampin').classList.add('on');burst('.m');setTimeout(()=>$('.paper')?.classList.add('inside'),700);setTimeout(()=>$('.paper')&&go('mine'),1250)}
+function tick(){if(!$('#hh'))return;const n=new Date(),R=(id,a)=>$(id).setAttribute('transform',`rotate(${a} 50 50)`);R('#hh',n.getHours()*30+n.getMinutes()/2);R('#mm',n.getMinutes()*6);R('#ss',n.getSeconds()*6);$('#t').textContent=n.toTimeString().slice(0,5);$('#d').textContent=n.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}
+setInterval(tick,1000);
+// The sheet of holes. It only redraws while something is moving.
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;let raf=0,mouse=[-999,-999],boom=null,at=[0,0],wake=()=>{};
+addEventListener('pointermove',e=>{const c=$('canvas');if(!c||still)return;const b=c.getBoundingClientRect();mouse=[e.clientX-b.left,e.clientY-b.top];wake()});
+function burst(sel){const c=$('canvas'),b=c.getBoundingClientRect(),e=$(sel).getBoundingClientRect();at=[e.left+e.width/2-b.left,e.top+e.height/2-b.top];if(!still){boom=performance.now();wake()}}
+function sheet(){cancelAnimationFrame(raf);const c=$('canvas');if(!c)return;const R=c.getBoundingClientRect(),dpr=devicePixelRatio||1,x=c.getContext('2d');c.width=R.width*dpr;c.height=R.height*dpr;x.scale(dpr,dpr);
+ const cell=R.width<900?17:22.4,nx=Math.ceil(R.width/cell)+1,ny=Math.ceil(R.height/cell)+1,css=getComputedStyle(document.body),ink=css.getPropertyValue('--ink'),pop=css.getPropertyValue('--pop');
+ const masks=[...document.querySelectorAll('[data-mask]')].map(e=>{const b=e.getBoundingClientRect();return[b.left-R.left-10,b.top-R.top-8,b.right-R.left+10,b.bottom-R.top+8]});
+ const pts=[];for(let j=0;j<ny;j++)for(let k=0;k<nx;k++){const px=k*cell+4,py=j*cell+cell*.6;if(!masks.some(b=>px>b[0]&&px<b[2]&&py>b[1]&&py<b[3]))pts.push([px,py,0])}
+ let running=false;
+ function frame(now){let busy=false;x.clearRect(0,0,R.width,R.height);const w=boom===null?-1:(now-boom)*1.4;if(w>2200)boom=null;
+  x.globalAlpha=.2;x.strokeStyle=ink;x.lineWidth=1.6;x.beginPath();for(const[p,q]of pts){x.moveTo(p+cell*.33,q);x.arc(p,q,cell*.33,0,7)}x.stroke();x.globalAlpha=1;x.fillStyle=pop;x.beginPath();
+  for(const o of pts){const g=Math.max(0,1-Math.hypot(o[0]-mouse[0],o[1]-mouse[1])/130,w>=0?1-Math.abs(Math.hypot(o[0]-at[0],o[1]-at[1])-w)/90:0);const dl=g-o[2];if(Math.abs(dl)>.005){busy=true;o[2]+=dl*(dl>0?.25:.07)}if(o[2]>.03){x.moveTo(o[0]+cell*.4*o[2],o[1]);x.arc(o[0],o[1],cell*.4*o[2],0,7)}}x.fill();
+  running=busy||boom!==null;if(running&&c.isConnected)raf=requestAnimationFrame(frame)}
+ wake=()=>{if(!running){running=true;raf=requestAnimationFrame(frame)}};frame(performance.now())}
+addEventListener('resize',sheet);document.fonts.ready.then(sheet);
+const V={
+login:()=>clock(false),signup:()=>clock(true),
+mine:()=>{const m=C.filter(c=>c.author==='Ivan Kovac'),u=m.filter(c=>c.status==='In use'),h=u.reduce((a,c)=>a+c.h,0);return `<div class="wrap head"><div data-mask><h1>My use cases</h1><p>You save ${h} hours a week with ${u.length} use case${u.length===1?'':'s'} in use.</p></div><button class="btn" onclick="go('form')">New use case</button></div>
+ <div class="wrap cards">${m.map(c=>`<article class="card tc"><h3>${c.title}</h3><p class="meta">${c.tool}, ${c.cat.toLowerCase()}, ${c.h} hours a week</p>${holes(c.h)}${c.note?`<p class="note"><b>Manager:</b> ${c.note}</p>`:''}<div class="foot">${stamp(c.status)}<button class="linkb" onclick="go('form')">Edit</button><button class="linkb">Delete</button></div></article>`).join('')}</div>`},
+form:()=>`<div class="wrap head"><div data-mask><h1>New use case</h1><p>It starts as an idea. A manager reviews it next.</p></div></div>
+ <div class="wrap"><form class="card form" onsubmit="return go('mine')"><div class="side"><label>Title<input class="in" value="Draft month-end summary"></label><label>Problem it solves<textarea class="in" rows="5">Writing the summary by hand takes most of a morning.</textarea></label></div><div class="side">
+ <div class="two"><label>AI tool used<select class="in">${opts(TO,'Claude')}</select></label><label>Department<select class="in">${opts(DE,'Finance')}</select></label></div>
+ <div><label for="hrs">Hours saved per week</label><div class="punch"><input id="hrs" class="in" type="number" min="0" step="0.5" value="${hours}" oninput="hours=+this.value||0;punchRow()"><div class="holes" id="row"></div></div><p class="hint" style="margin-top:8px">Type a number or punch the holes.</p></div>
+ <div><b>Screenshot (optional)</b><div class="drop"><button type="button" class="linkb">Choose an image</button> or paste one with Ctrl+V<p class="hint">PNG, JPEG or WebP, up to 5 MB. Only you and managers can see it.</p></div></div></div>
+ <div class="acts"><button class="btn">Create use case</button><button type="button" class="linkb" onclick="go('mine')">Cancel</button></div></form></div>`,
+review:()=>{const l=C.filter(c=>(!f.s||c.status===f.s)&&(!f.d||c.dept===f.d)&&(!f.c||c.cat===f.c));const c=l.find(x=>x.id===sel)||l[0];if(c&&(!draft||draft.id!==c.id))draft={id:c.id,status:c.status,note:c.note};
+ return `<div class="wrap head rev"><div data-mask><h1>Review</h1><p>Pick a use case, stamp it and leave a short comment.</p></div><div class="filters" data-mask><label>Status<select class="in" onchange="f.s=this.value;draw()">${opts(ST,f.s,'All statuses')}</select></label><label>Department<select class="in" onchange="f.d=this.value;draw()">${opts(DE,f.d,'All departments')}</select></label><label>Category<select class="in" onchange="f.c=this.value;draw()">${opts(CA,f.c,'All categories')}</select></label><p>${l.length} use case${l.length===1?'':'s'}</p></div></div>
+ <div class="wrap split fit">${c?`<ul class="list">${l.map(x=>`<li><button ${x===c?'aria-current="true"':''} onclick="sel=${x.id};draw();if(innerWidth<=960)$('.detail').scrollIntoView()"><span><b>${x.title}</b><small>${x.author}, ${x.dept}, ${x.h} h</small></span><em class="${x.status}">${x.status}</em></button></li>`).join('')}</ul>
+ <article class="card detail"><h2>${c.title}</h2><dl class="facts"><div><dt>Author</dt><dd>${c.author}</dd></div><div><dt>Department</dt><dd>${c.dept}</dd></div><div><dt>AI tool</dt><dd>${c.tool}</dd></div><div><dt>Category</dt><dd>${c.cat}</dd></div><div><dt>Hours a week</dt><dd>${c.h}</dd></div></dl>${holes(c.h)}<p style="margin-top:20px;font-size:19px;max-width:60ch">${c.problem}</p>
+ <div class="decide"><div><b>Status</b><div class="pick">${ST.map(s=>`<button class="${s}" aria-pressed="${draft.status===s}" onclick="draft.status='${s}';draw()">${s}</button>`).join('')}</div></div><label>Manager comment<input class="in" value="${draft.note}" placeholder="Optional short comment" oninput="draft.note=this.value;$('#save').disabled=false"></label><div><button class="btn" id="save" ${draft.status===c.status&&draft.note===c.note?'disabled':''} onclick="save()">Save</button></div></div></article>`:'<p class="card">No use cases match these filters.</p>'}</div>`},
+dash:()=>{const u=C.filter(c=>c.status==='In use'),sum=a=>a.reduce((n,c)=>n+c.h,0),d=DE.map(n=>[n,sum(u.filter(c=>c.dept===n))]).sort((a,b)=>b[1]-a[1]),m=Math.max(8,...d.map(x=>Math.ceil(x[1]))),t=TO.map(n=>[n,C.filter(c=>c.tool===n).length]).sort((a,b)=>b[1]-a[1]);
+ return `<div class="wrap hero"><div data-mask><h1>AI saves us ${sum(u)} hours every week</h1><p>One hole is one hour. Only the ${u.length} use cases in use count.</p></div><div class="card big">${d.map(([n,h])=>`<div class="pr"><span>${n}</span>${holes(h,m)}<strong>${h}</strong></div>`).join('')}</div></div>
+ <div class="band" style="flex:1"><div class="wrap cols"><div><h2>${C.length} use cases by status</h2><div class="cnt">${['In use','Testing','Idea','Rejected'].map(s=>`<div><strong>${C.filter(c=>c.status===s).length}</strong>${stamp(s)}</div>`).join('')}</div></div><div><h2>Most used AI tools</h2><div style="margin-top:22px">${t.map(([n,k])=>`<div class="tool">${n}<span style="width:${k/t[0][1]*100}%"></span><strong>${k}</strong></div>`).join('')}</div></div></div></div>`}
+};
+function punchRow(){const r=$('#row');if(!r)return;r.innerHTML=Array.from({length:Math.max(8,Math.min(40,Math.ceil(hours)))},(_,i)=>`<button type="button" aria-label="${i+1} hours" class="${hours>i?'f':''}" style="--f:${fill(hours,i)}%" onclick="hours=hours===${i+1}?${i}:${i+1};$('#hrs').value=hours;punchRow()"></button>`).join('')}
+function save(){const c=C.find(x=>x.id===draft.id);c.status=draft.status;c.note=draft.note.replace(/[<>"&]/g,'');sel=c.id;draft=null;draw();burst('.detail')}
+function draw(){
+ const out=page==='login'||page==='signup';
+ $('#pages').innerHTML='Page: '+Object.entries(PAGES).map(([k,v])=>`<button aria-pressed="${k===page}" onclick="go('${k}')">${v}</button>`).join('');
+ $('#pals').innerHTML='Theme: '+Object.entries(PALS).map(([k,v])=>`<button data-choice="colours-${k}" aria-pressed="${k===document.body.dataset.pal}" onclick="document.body.dataset.pal='${k}';setTimeout(draw)">${v.slice(1).map(x=>`<i style="background:${x}"></i>`).join('')} ${v[0]}</button>`).join('');
+ $('#top').innerHTML='<span class="logo">AI Use-Case Tracker</span>'+(out?'':`<nav class="nav">${[['mine','My use cases'],['review','Review'],['dash','Dashboard']].map(([k,v])=>`<button ${k===page||(k==='mine'&&page==='form')?'aria-current="page"':''} onclick="go('${k}')">${v}</button>`).join('')}</nav><span class="who">Ivan Kovac</span><button class="linkb" onclick="go('login')">Log out</button>`);
+ document.body.className=page==='review'?'r':'';$('#main').innerHTML='<canvas aria-hidden="true"></canvas>'+V[page]();punchRow();sheet();if(out){tick();$('.paper').offsetHeight;setTimeout(()=>$('.paper')?.classList.remove('inside'),100)}}
+function go(p){page=p;draw();scrollTo(0,0);return false}
+const q=new URLSearchParams(location.search);if(q.get('p'))page=q.get('p');if(q.get('bar')==='0')$('.bar').style.display='none';if(q.get('c'))document.body.dataset.pal=q.get('c');draw();
+</script>
+</body>
+</html>

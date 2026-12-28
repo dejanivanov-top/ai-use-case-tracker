@@ -10,7 +10,7 @@ The Dashboard (`src/pages/Dashboard.jsx`, managers only) loads all use cases onc
 ## Rules that never change
 
 - **Hours saved only count use cases with status `In use`.** Use the `IN_USE` constant and the `inUse()` helper from `src/lib/dashboard.js`. Never sum hours of Idea, Testing or Rejected use cases.
-- Counting use cases (not hours) includes every status unless the card says otherwise in its subtitle.
+- Counting use cases (not hours) includes every status unless the card says otherwise in its title.
 - `hours_saved_per_week` comes back from Supabase as a string. Always convert with `Number(...)` before adding.
 - No new database queries in a card. Use the `useCases` and `departments` the Dashboard already loaded. If a card truly needs other data, load it once in `Dashboard.jsx` and pass it down.
 - Security stays in the database. Do not add RLS changes for a dashboard card: managers can already read every use case.
@@ -30,11 +30,12 @@ The Dashboard (`src/pages/Dashboard.jsx`, managers only) loads all use cases onc
    ```
 
 3. **Make the card component** in `src/components/dashboard/<Name>Card.jsx`.
-   - Wrap it in `<DashboardCard title="…" subtitle="…">` from `src/components/dashboard/DashboardCard.jsx`.
-   - The subtitle says in plain words what is counted, for example "Only use cases with status In use".
-   - A single number uses `<BigNumber value={…} unit="…" />`. A breakdown uses `<RowsTable rows={…} valueLabel="…" />`. Both live in `DashboardCard.jsx`.
+   - Wrap it in `<DashboardCard title="…">` from `src/components/dashboard/DashboardCard.jsx`.
+   - The title says in plain words what is counted, for example "Hours saved per week by AI tool".
+   - A single number uses `<NumberTile value={…}>label</NumberTile>` inside `<div className="tiles">`. A breakdown uses `<BarRows rows={…} />`. Both live in `DashboardCard.jsx`.
+   - Use the theme colours (`text-ink`, `bg-accent`, …), never fixed ones, so the card works in all three themes.
 
-4. **Add the card to the grid** in `src/pages/Dashboard.jsx`. Headline numbers go in the top row; breakdowns go below.
+4. **Add the card** in `src/pages/Dashboard.jsx`, inside `band-cols` (the dark part). The top part is only for the total hours and the holes per department.
 
 5. **Check the number against the database.** Open the Supabase SQL editor and run a query that computes the same thing, for example:
 
@@ -42,7 +43,7 @@ The Dashboard (`src/pages/Dashboard.jsx`, managers only) loads all use cases onc
    select coalesce(sum(hours_saved_per_week), 0) from use_cases where status = 'In use';
    ```
 
-   Then log in as a manager, open `/dashboard` and compare. They must match. Also run `npm run build`.
+   Then log in as a manager, open `/dashboard` and compare. They must match. Look at the card in all three themes and on a phone-sized window. Also run `npm run build`.
 
 ## Commit
 

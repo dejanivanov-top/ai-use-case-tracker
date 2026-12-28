@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
-import { ErrorMessage, buttonClass, inputClass, secondaryButtonClass } from '../components/AuthCard'
+import ErrorMessage from '../components/ErrorMessage'
+import HoursField from '../components/HoursField'
 import ImageThumb from '../components/ImageThumb'
+import Loading from '../components/Loading'
 import StatusBadge from '../components/StatusBadge'
 import { AI_TOOLS } from '../lib/constants'
 import { checkImage, MAX_IMAGE_MB } from '../lib/imageRules'
@@ -102,16 +104,22 @@ export default function UseCaseForm() {
     if (file) takeImage(file)
   }
 
-  // Ctrl+V anywhere in the form. Text pasted into a text field stays text;
+  // Ctrl+V anywhere on the page. Text pasted into a text field stays text;
   // only an image on the clipboard becomes the screenshot.
   function handlePaste(e) {
     const image = [...e.clipboardData.files].find((f) => f.type.startsWith('image/'))
     if (!image) return
-    const inTextField = ['INPUT', 'TEXTAREA'].includes(e.target.tagName) && e.target.type !== 'file'
+    const inTextField = ['INPUT', 'TEXTAREA'].includes(e.target.tagName)
     if (inTextField && e.clipboardData.getData('text/plain')) return
     e.preventDefault()
     takeImage(image)
   }
+  // No dependency list: the listener always uses the newest handlePaste.
+  useEffect(() => {
+    if (loading || (isEdit && !review)) return
+    document.addEventListener('paste', handlePaste)
+    return () => document.removeEventListener('paste', handlePaste)
+  })
 
   // Runs after the use case itself is saved (a new file needs the use case id
   // for its folder). Upload the new file first, then point the use case at it,
@@ -171,110 +179,99 @@ export default function UseCaseForm() {
     navigate('/', { replace: true })
   }
 
-  if (loading) return <p className="text-slate-500">Loading…</p>
+  if (loading) return <Loading />
+
+  const shownImage = newFile ? previewUrl : removeImage ? null : imageUrl
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
-      <div>
-        <Link to="/" className="text-sm font-medium text-brand-700 hover:text-brand-900">← My use cases</Link>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-900">{isEdit ? 'Edit use case' : 'New use case'}</h1>
+    <>
+      <div className="wrap page-head">
+        <div data-clear>
+          <h1>{isEdit ? 'Edit use case' : 'New use case'}</h1>
+          <p className="lead">{isEdit ? 'Only a manager can change the status and comment.' : 'It starts as an idea. A manager reviews it next.'}</p>
+        </div>
+        {review && (
+          <div className="flex max-w-full items-center gap-4 bg-white px-4 py-2.5 sm:max-w-xl">
+            <StatusBadge status={review.status} />
+            {review.manager_comment && <p className="min-w-0 text-base [overflow-wrap:anywhere]"><strong>Manager:</strong> {review.manager_comment}</p>}
+          </div>
+        )}
       </div>
 
-      {review && (
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 text-sm shadow-sm">
-          <div className="flex items-center gap-2">
-            <span className="text-slate-500">Status:</span> <StatusBadge status={review.status} />
+      <div className="wrap">
+        {isEdit && !review ? (
+          <div className="space-y-4 pb-10">
+            <ErrorMessage>{error}</ErrorMessage>
+            <Link to="/" className="btn">Back to My use cases</Link>
           </div>
-          {review.manager_comment && (
-            <p className="mt-2"><span className="text-slate-500">Manager comment:</span> {review.manager_comment}</p>
-          )}
-          <p className="mt-2 text-xs text-slate-400">Only a manager can change the status and comment.</p>
-        </div>
-      )}
-
-      {isEdit && !review ? (
-        <ErrorMessage>{error}</ErrorMessage>
-      ) : (
-        <form onSubmit={handleSubmit} onPaste={handlePaste} className="space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-          <label className="block text-sm font-medium text-slate-700">
-            Title
-            <input type="text" required maxLength={150} className={inputClass}
-              value={form.title} onChange={update('title')} />
-          </label>
-          <label className="block text-sm font-medium text-slate-700">
-            Problem it solves
-            <textarea required rows={5} className={inputClass}
-              value={form.problem} onChange={update('problem')} />
-          </label>
-          <div className="grid gap-4 sm:grid-cols-3">
-            <label className="block text-sm font-medium text-slate-700">
-              AI tool used
-              <select required className={inputClass} value={form.ai_tool} onChange={update('ai_tool')}>
-                {AI_TOOLS.map((t) => <option key={t} value={t}>{t}</option>)}
-              </select>
-            </label>
-            <label className="block text-sm font-medium text-slate-700">
-              Department
-              <select required className={inputClass} value={form.department_id} onChange={update('department_id')}>
-                <option value="" disabled>Choose…</option>
-                {departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
-              </select>
-            </label>
-            <label className="block text-sm font-medium text-slate-700">
-              Hours saved per week
-              <input type="number" required min="0" step="0.5" className={inputClass}
-                value={form.hours_saved_per_week} onChange={update('hours_saved_per_week')} />
-            </label>
-          </div>
-          <div className="text-sm font-medium text-slate-700">
-            Screenshot (optional)
-            <div className="mt-1 flex flex-wrap items-center gap-3">
-              <ImageThumb url={newFile ? previewUrl : removeImage ? null : imageUrl} size="h-20 w-28" />
-              <div className="space-y-2">
-                <input ref={fileInput} type="file" accept="image/png,image/jpeg,image/webp" onChange={handleFile}
-                  aria-label="Screenshot" className="block text-sm font-normal text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-brand-50 file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-brand-700 hover:file:bg-brand-100" />
-                {/* Clicking this box puts the focus in the form, so Ctrl+V lands here. */}
-                <div tabIndex={0} role="button" aria-label="Paste a screenshot here with Ctrl+V"
-                  className="cursor-text rounded-lg border border-dashed border-slate-300 bg-slate-50 px-3 py-2 text-sm font-normal text-slate-500 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20">
-                  …or click here and press <kbd className="rounded border border-slate-300 bg-white px-1">Ctrl</kbd>+<kbd className="rounded border border-slate-300 bg-white px-1">V</kbd> to paste a screenshot
+        ) : (
+          <form onSubmit={handleSubmit} className="card form-card">
+            <div className="form-side">
+              <label className="label">
+                Title
+                <input type="text" required maxLength={150} className="input" value={form.title} onChange={update('title')} />
+              </label>
+              <label className="label">
+                Problem it solves
+                <textarea required rows={5} className="input" value={form.problem} onChange={update('problem')} />
+              </label>
+            </div>
+            <div className="form-side">
+              <div className="pair space-y-3.5 min-[480px]:space-y-0">
+                <label className="label">
+                  AI tool used
+                  <select required className="input" value={form.ai_tool} onChange={update('ai_tool')}>
+                    {AI_TOOLS.map((t) => <option key={t} value={t}>{t}</option>)}
+                  </select>
+                </label>
+                <label className="label">
+                  Department
+                  <select required className="input" value={form.department_id} onChange={update('department_id')}>
+                    <option value="" disabled>Choose one</option>
+                    {departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+                  </select>
+                </label>
+              </div>
+              <HoursField value={form.hours_saved_per_week}
+                onChange={(hours) => setForm((f) => ({ ...f, hours_saved_per_week: hours }))} />
+              <div>
+                <div className="label" id="screenshot-label">Screenshot (optional)</div>
+                <div className="note mt-1.5 flex flex-wrap items-center gap-4 rounded-md border-2 border-dashed border-ink">
+                  <ImageThumb url={shownImage} />
+                  <div className="min-w-0 flex-1 basis-52">
+                    <input ref={fileInput} type="file" accept="image/png,image/jpeg,image/webp" onChange={handleFile} hidden />
+                    <button type="button" className="link" aria-describedby="screenshot-label"
+                      onClick={() => fileInput.current.click()}>
+                      {shownImage ? 'Choose another image' : 'Choose an image'}
+                    </button>{' '}
+                    or paste one with Ctrl+V
+                    {newFile && (
+                      <button type="button" onClick={() => chooseFile(null)} className="link block">Don't use this image</button>
+                    )}
+                    {imagePath && !newFile && !removeImage && (
+                      <button type="button" onClick={() => setRemoveImage(true)} className="link block text-stamp-rejected">Remove screenshot</button>
+                    )}
+                    {removeImage && (
+                      <p>
+                        The screenshot will be removed when you save.{' '}
+                        <button type="button" onClick={() => setRemoveImage(false)} className="link">Keep it</button>
+                      </p>
+                    )}
+                    <p className="hint">PNG, JPEG or WebP, up to {MAX_IMAGE_MB} MB. Only you and managers can see it.</p>
+                  </div>
                 </div>
               </div>
-              {newFile && (
-                <button type="button" onClick={() => chooseFile(null)} className="text-slate-500 hover:underline">
-                  Don't use this image
-                </button>
-              )}
-              {imagePath && !newFile && !removeImage && (
-                <button type="button" onClick={() => setRemoveImage(true)} className="text-red-600 hover:underline">
-                  Remove screenshot
-                </button>
-              )}
             </div>
-            {removeImage && (
-              <p className="mt-1 font-normal text-slate-600">
-                The screenshot will be removed when you save.{' '}
-                <button type="button" onClick={() => setRemoveImage(false)} className="text-brand-700 hover:underline">
-                  Keep it
-                </button>
-              </p>
-            )}
-            <p className="mt-1.5 text-xs font-normal text-slate-400">
-              One image, PNG, JPEG or WebP, up to {MAX_IMAGE_MB} MB. Only you and managers can see it.
-              {newFile && ' The new image is uploaded when you save.'}
-            </p>
-          </div>
-          {!isEdit && (
-            <p className="rounded-lg bg-brand-50 px-3 py-2 text-sm text-brand-800">New use cases start with status <strong>Idea</strong>. A manager reviews them.</p>
-          )}
-          <ErrorMessage>{error}</ErrorMessage>
-          <div className="flex gap-3 border-t border-slate-100 pt-5">
-            <button type="submit" disabled={busy} className={`${buttonClass} sm:w-auto`}>
-              {busy ? 'Saving…' : isEdit ? 'Save changes' : 'Create use case'}
-            </button>
-            <Link to="/" className={secondaryButtonClass}>Cancel</Link>
-          </div>
-        </form>
-      )}
-    </div>
+            <div className="form-actions space-y-4">
+              <ErrorMessage>{error}</ErrorMessage>
+              <div className="flex items-center gap-5">
+                <button type="submit" disabled={busy} className="btn">{busy ? 'Saving…' : isEdit ? 'Save changes' : 'Create use case'}</button>
+                <Link to="/" className="link">Cancel</Link>
+              </div>
+            </div>
+          </form>
+        )}
+      </div>
+    </>
   )
 }

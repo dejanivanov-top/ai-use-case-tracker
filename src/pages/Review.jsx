@@ -1,12 +1,23 @@
-import { useEffect, useState } from 'react'
-import { ErrorMessage, inputClass } from '../components/AuthCard'
-import CategoryBadge from '../components/CategoryBadge'
+import { useEffect, useRef, useState } from 'react'
+import ErrorMessage from '../components/ErrorMessage'
+import Holes from '../components/Holes'
 import ImageThumb from '../components/ImageThumb'
-import PageHeader from '../components/PageHeader'
-import StatusBadge from '../components/StatusBadge'
-import { CATEGORIES, STATUSES } from '../lib/constants'
+import Loading from '../components/Loading'
+import { CATEGORIES, STATUS_COLORS, STATUSES } from '../lib/constants'
+import { hoursText } from '../lib/holes'
 import { useCategoryRecheck, useImageUrls } from '../lib/listHooks'
 import { supabase } from '../lib/supabase'
+import { startWave } from '../lib/wave'
+
+// What the manager sees in the status and comment fields: their unsaved
+// changes if there are any, otherwise what is saved.
+function fieldsOf(useCase, draft) {
+  return draft ?? { status: useCase.status, comment: useCase.manager_comment ?? '' }
+}
+function isChanged(useCase, draft) {
+  const { status, comment } = fieldsOf(useCase, draft)
+  return status !== useCase.status || comment.trim() !== (useCase.manager_comment ?? '')
+}
 
 // Manager only: every use case from every employee, with filters,
 // and a way to change status and write a short comment.
@@ -17,6 +28,12 @@ export default function Review() {
   const [departmentFilter, setDepartmentFilter] = useState('')
   const [categoryFilter, setCategoryFilter] = useState('')
   const [error, setError] = useState('')
+  const [selectedId, setSelectedId] = useState(null)
+  const [open, setOpen] = useState(false) // small screens show the list or the details
+  // Unsaved changes per use case: { id: { status, comment } }. They live here, so they
+  // survive opening another use case, filtering, and the list reloading itself.
+  const [drafts, setDrafts] = useState({})
+  const split = useRef(null)
   const imageUrls = useImageUrls(useCases)
   // Reloads the list every few seconds while a category is still on its way.
   const recheck = useCategoryRecheck(useCases)
@@ -48,126 +65,180 @@ export default function Review() {
     return () => { ignore = true }
   }, [statusFilter, departmentFilter, categoryFilter, recheck])
 
-  function handleSaved(updated) {
-    setUseCases((list) => list.map((u) => (u.id === updated.id ? { ...u, ...updated } : u)))
+  const selected = useCases?.find((u) => u.id === selectedId) ?? useCases?.[0]
+
+  function select(id) {
+    setSelectedId(id)
+    setOpen(true)
+    // On a small screen the details replace the list, so start at the top.
+    requestAnimationFrame(() => {
+      const box = split.current
+      if (getComputedStyle(box.querySelector('.list')).display !== 'none') return
+      box.querySelector('.detail h2').focus({ preventScroll: true })
+      box.scrollIntoView()
+    })
+  }
+
+  function backToList() {
+    setOpen(false)
+    requestAnimationFrame(() => split.current.querySelector('[aria-current]')?.focus())
+  }
+
+  function setDraft(id, draft) {
+    setDrafts((all) => ({ ...all, [id]: draft }))
+  }
+
+  function handleSaved(id, changes, savedDraft) {
+    setUseCases((list) => list.map((u) => (u.id === id ? { ...u, ...changes } : u)))
+    // Keep anything typed while the save was on its way.
+    setDrafts((all) => (all[id] === savedDraft ? { ...all, [id]: undefined } : all))
   }
 
   return (
-    <div className="space-y-6">
-      <PageHeader eyebrow="Manager console" title="Review use cases"
-        description="Approve, test or reject what employees submit, and leave a short comment." />
-
-      <div className="flex flex-wrap items-end gap-4 rounded-md border border-slate-300 bg-white p-4 shadow-sm">
-        <label className="text-xs font-semibold uppercase tracking-wide text-slate-600">
-          Status
-          <select className={inputClass} value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
-            <option value="">All statuses</option>
-            {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
-          </select>
-        </label>
-        <label className="text-xs font-semibold uppercase tracking-wide text-slate-600">
-          Department
-          <select className={inputClass} value={departmentFilter} onChange={(e) => setDepartmentFilter(e.target.value)}>
-            <option value="">All departments</option>
-            {departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
-          </select>
-        </label>
-        <label className="text-xs font-semibold uppercase tracking-wide text-slate-600">
-          Category
-          <select className={inputClass} value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)}>
-            <option value="">All categories</option>
-            {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
-          </select>
-        </label>
-        {useCases && (
-          <p className="ml-auto self-end pb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
-            {useCases.length} use case{useCases.length === 1 ? '' : 's'}
+    <>
+      <div className="wrap page-head">
+        <div data-clear>
+          <h1>Review</h1>
+          <p className="lead">Pick a use case, stamp it and leave a short comment.</p>
+        </div>
+        <div data-clear className="filters">
+          <Filter label="Status" all="All statuses" value={statusFilter} onChange={setStatusFilter}
+            options={STATUSES.map((s) => ({ id: s, name: s }))} />
+          <Filter label="Department" all="All departments" value={departmentFilter} onChange={setDepartmentFilter}
+            options={departments} />
+          <Filter label="Category" all="All categories" value={categoryFilter} onChange={setCategoryFilter}
+            options={CATEGORIES.map((c) => ({ id: c, name: c }))} />
+          <p role="status" className="whitespace-nowrap pb-2 font-semibold">
+            {useCases && `${useCases.length} use case${useCases.length === 1 ? '' : 's'}`}
           </p>
-        )}
+        </div>
       </div>
 
-      <ErrorMessage>{error}</ErrorMessage>
-      {useCases === null && !error && <p className="text-slate-500">Loading…</p>}
+      {error && <div className="wrap pb-5"><ErrorMessage>Could not load the use cases: {error}</ErrorMessage></div>}
+      {useCases === null && !error && <Loading cards={2} />}
       {useCases?.length === 0 && (
-        <p className="rounded-md border border-dashed border-slate-400 bg-white p-8 text-center text-slate-600">
-          No use cases match these filters.
-        </p>
+        <div className="wrap pb-10"><p className="card max-w-xl p-8">No use cases match these filters. Try choosing “All” in one of them.</p></div>
       )}
 
-      <ul className="space-y-3">
-        {useCases?.map((u) => <ReviewItem key={u.id} useCase={u} imageUrl={imageUrls[u.image_path]} onSaved={handleSaved} />)}
-      </ul>
-    </div>
+      {selected && (
+        <div ref={split} className={open ? 'wrap split open' : 'wrap split'}>
+          <ul className="list">
+            {useCases.map((u) => (
+              <li key={u.id}>
+                <button type="button" className="review-item" aria-current={u.id === selected.id ? 'true' : undefined} onClick={() => select(u.id)}>
+                  <span className="min-w-0">
+                    <span className="block text-lg font-semibold leading-tight [overflow-wrap:anywhere]">{u.title}</span>
+                    <span className={u.id === selected.id ? 'text-[0.95rem]' : 'text-[0.95rem] text-muted'}>
+                      {u.author?.full_name ?? 'Unknown'}, {u.department?.name ?? 'No department'}, {Number(u.hours_saved_per_week)} h
+                    </span>
+                  </span>
+                  <span className={`text-right text-[0.95rem] font-bold ${u.id === selected.id ? '' : STATUS_COLORS[u.status]}`}>
+                    {u.status}
+                    {isChanged(u, drafts[u.id]) && <span className="block font-normal">Not saved</span>}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <Detail key={selected.id} useCase={selected} imageUrl={imageUrls[selected.image_path]} draft={drafts[selected.id]}
+            onDraft={(draft) => setDraft(selected.id, draft)} onSaved={handleSaved} onBack={backToList} />
+        </div>
+      )}
+    </>
   )
 }
 
-function ReviewItem({ useCase, imageUrl, onSaved }) {
-  const [status, setStatus] = useState(useCase.status)
-  const [comment, setComment] = useState(useCase.manager_comment ?? '')
+function Filter({ label, all, value, onChange, options }) {
+  return (
+    <label className="label">
+      {label}
+      <select className="input" value={value} onChange={(e) => onChange(e.target.value)}>
+        <option value="">{all}</option>
+        {options.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
+      </select>
+    </label>
+  )
+}
+
+function Detail({ useCase, imageUrl, draft, onDraft, onSaved, onBack }) {
   const [busy, setBusy] = useState(false)
-  const [message, setMessage] = useState('')
+  const [saved, setSaved] = useState(false)
   const [error, setError] = useState('')
+  const card = useRef(null)
 
-  const changed = status !== useCase.status || comment.trim() !== (useCase.manager_comment ?? '')
+  const fields = fieldsOf(useCase, draft)
+  const changed = isChanged(useCase, draft)
 
-  async function handleSave() {
+  async function handleSave(e) {
+    e.preventDefault()
     setBusy(true)
     setError('')
-    setMessage('')
+    setSaved(false)
     // Only these two columns are sent. The database also refuses anything else.
-    const changes = { status, manager_comment: comment.trim() || null }
+    const changes = { status: fields.status, manager_comment: fields.comment.trim() || null }
     const { error } = await supabase.from('use_cases').update(changes).eq('id', useCase.id)
     setBusy(false)
     if (error) {
       setError('Could not save: ' + error.message)
       return
     }
-    onSaved({ id: useCase.id, ...changes })
-    setMessage('Saved')
+    onSaved(useCase.id, changes, draft)
+    setSaved(true)
+    if (card.current) startWave(card.current)
   }
 
   return (
-    <li className="overflow-hidden rounded-md border border-slate-300 bg-white shadow-sm">
-      <div className="p-5">
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div>
-          <h2 className="text-base font-semibold text-slate-900">{useCase.title}</h2>
-          <p className="mt-0.5 text-xs font-medium uppercase tracking-wide text-slate-500">
-            {useCase.author?.full_name ?? 'Unknown'} · {useCase.department?.name ?? 'No department'} ·{' '}
-            {useCase.ai_tool} · {Number(useCase.hours_saved_per_week)} h/week ·{' '}
-            {new Date(useCase.created_at).toLocaleDateString()}
-          </p>
+    <article ref={card} className="card detail">
+      <button type="button" className="link mb-3 min-[961px]:hidden" onClick={onBack}>Back to the list</button>
+      <h2 tabIndex={-1} className="focus:outline-none">{useCase.title}</h2>
+      <dl className="facts">
+        <Fact label="Author">{useCase.author?.full_name ?? 'Unknown'}</Fact>
+        <Fact label="Department">{useCase.department?.name ?? 'No department'}</Fact>
+        <Fact label="AI tool">{useCase.ai_tool}</Fact>
+        <Fact label="Category">{useCase.category ?? <em className="font-normal">Categorizing…</em>}</Fact>
+        <Fact label="Added">{new Date(useCase.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</Fact>
+      </dl>
+      <div className="flex flex-wrap items-start gap-4">
+        <div className="min-w-0 max-w-[65ch] flex-1 basis-60">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <Holes hours={useCase.hours_saved_per_week} />
+            <strong>{hoursText(useCase.hours_saved_per_week)} a week</strong>
+          </div>
+          <p className="mt-3 whitespace-pre-line text-lg [overflow-wrap:anywhere]">{useCase.problem}</p>
         </div>
-        <div className="flex items-center gap-2">
-          <CategoryBadge category={useCase.category} />
-          <StatusBadge status={useCase.status} />
-        </div>
-      </div>
-      <div className="mt-3 flex items-start gap-4">
-        <p className="flex-1 whitespace-pre-line text-sm leading-relaxed text-slate-700">{useCase.problem}</p>
-        <ImageThumb url={imageUrl} size="h-24 w-32" />
+        <div className="ml-auto"><ImageThumb url={imageUrl} size="h-16 w-24 [@media(min-height:701px)]:h-24 [@media(min-height:701px)]:w-32" /></div>
       </div>
 
-      </div>
-      <div className="flex flex-wrap items-end gap-3 border-t border-slate-200 bg-slate-50 px-5 py-4">
-        <label className="text-xs font-semibold uppercase tracking-wide text-slate-600">
-          Status
-          <select className={inputClass} value={status} onChange={(e) => setStatus(e.target.value)}>
-            {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
-          </select>
-        </label>
-        <label className="min-w-64 flex-1 text-xs font-semibold uppercase tracking-wide text-slate-600">
+      <form onSubmit={handleSave} className="decide">
+        <div role="group" aria-label="Status" className="col-span-full">
+          <span className="label">Status</span>
+          <div className="mt-1.5 flex flex-wrap gap-2.5">
+            {STATUSES.map((s) => (
+              <button key={s} type="button" aria-pressed={fields.status === s} disabled={busy}
+                className={`status-pick ${STATUS_COLORS[s]}`} onClick={() => onDraft({ ...fields, status: s })}>
+                {s}
+              </button>
+            ))}
+          </div>
+        </div>
+        <label className="label">
           Manager comment
-          <input type="text" maxLength={300} className={inputClass} placeholder="Optional short comment"
-            value={comment} onChange={(e) => setComment(e.target.value)} />
+          <input type="text" maxLength={300} className="input" placeholder="Optional short comment"
+            value={fields.comment} onChange={(e) => onDraft({ ...fields, comment: e.target.value })} />
         </label>
-        <button onClick={handleSave} disabled={busy || !changed}
-          className="rounded-md bg-slate-900 px-5 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-slate-800 disabled:opacity-40">
-          {busy ? 'Saving…' : 'Save'}
-        </button>
-        {message && !changed && <span className="pb-2 text-sm font-medium text-emerald-700">{message}</span>}
-      </div>
-      {error && <div className="px-5 pb-4"><ErrorMessage>{error}</ErrorMessage></div>}
-    </li>
+        <button type="submit" disabled={busy || !changed} className="btn">{busy ? 'Saving…' : saved && !changed ? 'Saved' : 'Save'}</button>
+        <span role="status" className="sr-only">{saved && !changed ? 'Saved' : ''}</span>
+        {error && <div className="col-span-full"><ErrorMessage>{error}</ErrorMessage></div>}
+      </form>
+    </article>
+  )
+}
+
+function Fact({ label, children }) {
+  return (
+    <div>
+      <dt>{label}</dt>
+      <dd>{children}</dd>
+    </div>
   )
 }

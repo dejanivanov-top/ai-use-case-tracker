@@ -1,56 +1,38 @@
-// Shared building blocks for dashboard cards (manager console look).
+// Shared building blocks for the lower, dark part of the dashboard.
 
-export default function DashboardCard({ title, subtitle, children, dark = false }) {
+// One section: a heading that says what is counted, then the numbers.
+export default function DashboardCard({ title, children }) {
   return (
-    <section
-      className={`rounded-md border p-5 shadow-sm ${
-        dark ? 'border-slate-800 bg-slate-950 text-white' : 'border-slate-300 bg-white'
-      }`}
-    >
-      <h2 className={`text-xs font-semibold uppercase tracking-wider ${dark ? 'text-amber-400' : 'text-slate-700'}`}>
-        {title}
-      </h2>
-      {subtitle && <p className={`mt-0.5 text-xs ${dark ? 'text-slate-400' : 'text-slate-500'}`}>{subtitle}</p>}
-      <div className="mt-4">{children}</div>
+    <section>
+      <h2>{title}</h2>
+      {children}
     </section>
   )
 }
 
-export function BigNumber({ value, unit }) {
+// A single number on a white tile. The label is text or a status stamp.
+// Put one or more inside <div className="tiles">.
+export function NumberTile({ value, children }) {
   return (
-    <p className="text-4xl font-semibold tabular-nums tracking-tight">
-      {value}
-      {unit && <span className="ml-2 text-base font-normal opacity-60">{unit}</span>}
-    </p>
+    <div className="tile">
+      <span className="tile-number">{value}</span>
+      {children}
+    </div>
   )
 }
 
-// rows: [{ label, value }]
-export function RowsTable({ rows, labelHeader = '', valueLabel }) {
-  if (rows.length === 0) return <p className="text-sm text-slate-500">No data yet.</p>
+// A breakdown as bars. rows: [{ label, value }], largest first.
+export function BarRows({ rows }) {
   const max = Math.max(...rows.map((r) => r.value), 0)
   return (
-    <table className="w-full text-sm">
-      <thead className="text-left text-[11px] uppercase tracking-wider text-slate-500">
-        <tr className="border-b border-slate-200">
-          <th className="pb-2 font-semibold">{labelHeader}</th>
-          <th className="pb-2 text-right font-semibold">{valueLabel}</th>
-        </tr>
-      </thead>
-      <tbody className="divide-y divide-slate-100">
-        {rows.map((r) => (
-          <tr key={r.label}>
-            <td className="py-2.5 pr-4">
-              <div className="font-medium text-slate-800">{r.label}</div>
-              {/* A small bar so the biggest values stand out. */}
-              <div className="mt-1.5 h-1.5 rounded-sm bg-slate-100">
-                <div className="h-1.5 rounded-sm bg-slate-800" style={{ width: max ? `${(r.value / max) * 100}%` : 0 }} />
-              </div>
-            </td>
-            <td className="py-2.5 text-right align-top font-semibold tabular-nums text-slate-900">{r.value}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <dl className="mt-3.5">
+      {rows.map((r) => (
+        <div key={r.label} className="bar-row">
+          <dt>{r.label}</dt>
+          <dd className="col-start-3 row-start-1 text-right text-xl font-bold tabular-nums">{r.value}</dd>
+          <div className="bar col-start-2 row-start-1" aria-hidden="true" style={{ width: max ? `${(r.value / max) * 100}%` : 0 }} />
+        </div>
+      ))}
+    </dl>
   )
 }
