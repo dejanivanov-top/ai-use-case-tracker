@@ -3,7 +3,7 @@ import ErrorMessage from '../components/ErrorMessage'
 import Holes from '../components/Holes'
 import ImageThumb from '../components/ImageThumb'
 import Loading from '../components/Loading'
-import { CATEGORIES, STATUS_COLORS, STATUSES } from '../lib/constants'
+import { CATEGORIES, NO_ROW_MESSAGE, STATUS_COLORS, STATUSES } from '../lib/constants'
 import { hoursText } from '../lib/holes'
 import { useCategoryRecheck, useImageUrls } from '../lib/listHooks'
 import { supabase } from '../lib/supabase'
@@ -176,10 +176,10 @@ function Detail({ useCase, imageUrl, draft, onDraft, onSaved, onBack }) {
     setSaved(false)
     // Only these two columns are sent. The database also refuses anything else.
     const changes = { status: fields.status, manager_comment: fields.comment.trim() || null }
-    const { error } = await supabase.from('use_cases').update(changes).eq('id', useCase.id)
+    const { data, error } = await supabase.from('use_cases').update(changes).eq('id', useCase.id).select('id').maybeSingle()
     setBusy(false)
-    if (error) {
-      setError('Could not save: ' + error.message)
+    if (error || !data) {
+      setError('Could not save: ' + (error?.message ?? NO_ROW_MESSAGE))
       return
     }
     onSaved(useCase.id, changes, draft)

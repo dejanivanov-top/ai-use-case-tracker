@@ -7,6 +7,7 @@ import Holes from '../components/Holes'
 import ImageThumb from '../components/ImageThumb'
 import Loading from '../components/Loading'
 import StatusBadge from '../components/StatusBadge'
+import { NO_ROW_MESSAGE } from '../lib/constants'
 import { inUse, totalHoursSaved } from '../lib/dashboard'
 import { hoursText } from '../lib/holes'
 import { deleteImage } from '../lib/images'
@@ -42,11 +43,11 @@ export default function MyUseCases() {
     setError('')
     setDeleting(true)
     // Delete the row first: if that fails, the use case and its screenshot both stay intact.
-    const { error } = await supabase.from('use_cases').delete().eq('id', useCase.id)
+    const { data, error } = await supabase.from('use_cases').delete().eq('id', useCase.id).select('id').maybeSingle()
     setDeleting(false)
     setToDelete(null)
-    if (error) {
-      setError('Could not delete: ' + error.message)
+    if (error || !data) {
+      setError('Could not delete: ' + (error?.message ?? NO_ROW_MESSAGE))
       return
     }
     setUseCases((list) => list.filter((u) => u.id !== useCase.id))

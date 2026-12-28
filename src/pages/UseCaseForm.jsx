@@ -6,7 +6,7 @@ import HoursField from '../components/HoursField'
 import ImageThumb from '../components/ImageThumb'
 import Loading from '../components/Loading'
 import StatusBadge from '../components/StatusBadge'
-import { AI_TOOLS } from '../lib/constants'
+import { AI_TOOLS, NO_ROW_MESSAGE } from '../lib/constants'
 import { checkImage, MAX_IMAGE_MB } from '../lib/imageRules'
 import { deleteImage, signedUrls, uploadImage } from '../lib/images'
 import { supabase } from '../lib/supabase'
@@ -121,22 +121,29 @@ export default function UseCaseForm() {
     return () => document.removeEventListener('paste', handlePaste)
   })
 
+  // Points the use case at a screenshot file, or at none (null).
+  async function saveImagePath(useCaseId, path) {
+    const { data, error } = await supabase.from('use_cases').update({ image_path: path }).eq('id', useCaseId).select('id').maybeSingle()
+    if (error) throw error
+    if (!data) throw new Error(NO_ROW_MESSAGE)
+  }
+
   // Runs after the use case itself is saved (a new file needs the use case id
   // for its folder). Upload the new file first, then point the use case at it,
   // then delete the old file. If anything fails, the old screenshot stays.
   async function saveImage(useCaseId) {
     if (newFile) {
       const path = await uploadImage(user.id, useCaseId, newFile)
-      const { error } = await supabase.from('use_cases').update({ image_path: path }).eq('id', useCaseId)
-      if (error) {
+      try {
+        await saveImagePath(useCaseId, path)
+      } catch (e) {
         await deleteImage(path).catch(() => {})
-        throw error
+        throw e
       }
       // A leftover old file would be harmless, so a failure here is ignored.
       await deleteImage(imagePath).catch(() => {})
     } else if (removeImage && imagePath) {
-      const { error } = await supabase.from('use_cases').update({ image_path: null }).eq('id', useCaseId)
-      if (error) throw error
+      await saveImagePath(useCaseId, null)
       await deleteImage(imagePath).catch(() => {})
     }
   }
@@ -159,11 +166,11 @@ export default function UseCaseForm() {
     }
     setBusy(true)
     const { data, error } = isEdit
-      ? await supabase.from('use_cases').update(fields).eq('id', id).select('id').single()
+      ? await supabase.from('use_cases').update(fields).eq('id', id).select('id').maybeSingle()
       : await supabase.from('use_cases').insert({ ...fields, user_id: user.id }).select('id').single()
-    if (error) {
+    if (error || !data) {
       setBusy(false)
-      setError('Could not save: ' + error.message)
+      setError('Could not save: ' + (error?.message ?? NO_ROW_MESSAGE))
       return
     }
     try {
