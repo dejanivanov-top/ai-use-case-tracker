@@ -29,6 +29,7 @@ All of these must work on the live Netlify link.
 ### Authentication
 - Sign up and log in with email and password. Log out.
 - Pages behind login redirect to the login page when the user is not logged in.
+- The login page shows the email and password of a demo manager account, so the grader can test both roles (class rule). They come from `VITE_DEMO_MANAGER_EMAIL` and `VITE_DEMO_MANAGER_PASSWORD`, set in Netlify and `.env.local`, never in the code. Everyone can see them, so this account must not belong to a real person.
 
 ### Employee: My use cases
 - List of the logged-in user's own use cases, newest first, showing title, AI tool, hours saved per week and status.
