@@ -7,9 +7,9 @@ Dejan finds the current app "usual and boring". It should have a look of its own
 ## Goals
 
 - One look for every page, for employees and managers: use cases are punched time cards, one hole is one hour, and the status is a stamp.
-- Three colour sets that each person can choose from inside the app.
+- Three themes that each person can choose from inside the app.
 - A Review page that is quick to scan.
-- Works on phones, with a keyboard, and with readable contrast in all three colour sets.
+- Works on phones, with a keyboard, and with readable contrast in all three themes.
 
 ## Not included
 
@@ -24,20 +24,20 @@ Dejan finds the current app "usual and boring". It should have a look of its own
 
 For Log in and Sign up, three ideas were mocked up: holes that show the time, a punch clock, and two overlapping cards. Dejan picked the punch clock with the hole background. It is drawn from scratch, with no component copied from 21st.dev.
 
-For the colours, Dejan chose to keep all three sets selectable instead of picking one.
+For the themes, Dejan chose to keep all three selectable instead of picking one.
 
-## Colours
+## Themes
 
-| Set | Background | Dark | Text | Accent | Soft | Line | Muted text |
+| Theme | Background | Dark | Text | Accent | Soft | Line | Muted text |
 |---|---|---|---|---|---|---|---|
 | Turquoise (default) | #2BD9C6 | #073B4C | #062F3D | #FFD84D | #D3F7F2 | #A9DDD6 | #3C6470 |
 | Cyan | #38D3F8 | #132A6B | #0F2157 | #FF8A66 | #DAF5FE | #A8D8EA | #465580 |
 | Aqua and plum | #17D4DC | #43125C | #34104A | #FFB3E0 | #D5F7F8 | #A5DADF | #66507A |
 
-- Status colours are the same in every set: In use #08724F, Testing #A34B00, Rejected #C01F46, Idea #3B4FB8.
-- The colour picker is in the footer of every page, including Log in and Sign up. (Claude's call)
+- Status colours are the same in every theme: In use #08724F, Testing #A34B00, Rejected #C01F46, Idea #3B4FB8.
+- The picker is labelled "Theme" and lists the themes by name. It is in the footer of every page, including Log in and Sign up. (Claude's call)
 - The choice applies at once and is remembered in that browser, not in the user's account. This avoids a database change. (Claude's call)
-- The saved colours load before the page appears, so there is no flash of the default set.
+- The saved theme loads before the page appears, so there is no flash of the default theme.
 - Font: Gabarito, replacing Inter.
 
 ## Pages
@@ -68,9 +68,9 @@ For the colours, Dejan chose to keep all three sets selectable instead of pickin
 
 ## Checking it
 
-- Tests for the hole calculation and for remembering the colour set, plus the existing tests, lint and build.
-- Every page checked as employee and as manager, in all three colour sets, at desktop and phone width.
-- Text contrast of at least 4.5:1 in all three sets.
+- Tests for the hole calculation and for remembering the theme, plus the existing tests, lint and build.
+- Every page checked as employee and as manager, in all three themes, at desktop and phone width.
+- Text contrast of at least 4.5:1 in all three themes.
 
 ## Also updated
 
