@@ -44,17 +44,23 @@ For the themes, Dejan chose to keep all three selectable instead of picking one.
 
 - **Log in and Sign up:** a punch clock on a sheet of holes (picked by Dejan). Same fields as today.
   - A time clock with moving hands, the time and the date feeds out the form as a paper card.
-  - The background is a grid of holes. Holes near the mouse fill with the accent colour, then fade.
   - After a successful log in or sign up, the card is stamped "Clocked in", a wave runs through the holes and the card slides back into the clock. This takes about one second, then the app opens.
   - If log in fails, there is no stamp: the card stays and shows the error.
   - With reduced motion, the card is simply there, the holes stay still and the app opens without the delay.
-  - On phones the headline comes first, then the clock and the card. The holes do not need a mouse to look right.
+  - On phones the headline comes first, then the clock and the card.
   - Log in and Sign up fit a normal laptop screen (1366 x 650 inside the browser) without scrolling. Sign up shows its four fields two by two. On narrow phones the fields stack, and small phones may scroll.
-  - The hole animation runs only while something is moving, so it does not drain the battery.
 - **My use cases:** a summary sentence replaces the three number boxes. Each use case is a card with title, tool, category, hours, holes, screenshot, manager comment, status stamp, Edit and Delete. Newest first.
 - **New and Edit use case:** same fields. Hours can be typed or set by clicking the holes; typing still allows half hours. Edit also shows the status and manager comment, read-only.
 - **Review:** the three filters, a compact list on the left (newest first) and the selected use case on the right with its screenshot, status stamps, comment and Save. On small screens the details open from the list, with a way back. Unsaved changes are kept when moving between use cases or when the list refreshes itself.
 - **Dashboard:** total hours saved is the headline, next to holes per department. Below: use cases per status and most used AI tools. The separate "In use" and "Adoption rate" boxes go away: the first repeats the status count, and the second is not in the spec. (Claude's call)
+
+## Hole background
+
+- Every page has a grid of holes behind its content. Holes near the mouse fill with the theme's accent colour, then fade.
+- Holes never sit behind text: headings and filters leave a clear area, and cards, lists and the header are solid. On the Dashboard the holes are in the top part only.
+- A wave runs through the holes after logging in and after saving a review. (The review wave is Claude's call)
+- It is drawn only while something moves, so it does not slow the page or drain the battery. On phones, and with reduced motion, the holes stay still.
+- It is hidden from screen readers and never blocks clicks.
 
 ## Rules
 
