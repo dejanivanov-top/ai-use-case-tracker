@@ -1,10 +1,15 @@
 import { useCasesPerStatus } from '../../lib/dashboard'
-import DashboardCard, { RowsTable } from './DashboardCard'
+import StatusBadge from '../StatusBadge'
+import DashboardCard, { NumberTile } from './DashboardCard'
 
 export default function StatusCountCard({ useCases }) {
   return (
-    <DashboardCard title="Use cases per status" subtitle={`All ${useCases.length} use cases`}>
-      <RowsTable rows={useCasesPerStatus(useCases)} labelHeader="Status" valueLabel="Use cases" />
+    <DashboardCard title={`${useCases.length} use case${useCases.length === 1 ? '' : 's'} by status`}>
+      <div className="tiles">
+        {useCasesPerStatus(useCases).map((r) => (
+          <NumberTile key={r.label} value={r.value}><StatusBadge status={r.label} /></NumberTile>
+        ))}
+      </div>
     </DashboardCard>
   )
 }

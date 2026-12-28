@@ -1,13 +1,16 @@
 import { useState } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useOutletContext } from 'react-router-dom'
+import ErrorMessage from '../components/ErrorMessage'
+import PunchClock from '../components/PunchClock'
 import { supabase } from '../lib/supabase'
-import AuthCard, { ErrorMessage, buttonClass, inputClass } from '../components/AuthCard'
 
 export default function Login() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [clockedIn, setClockedIn] = useState(false)
+  const { holdRedirect } = useOutletContext()
   const navigate = useNavigate()
   const location = useLocation()
 
@@ -15,36 +18,36 @@ export default function Login() {
     e.preventDefault()
     setError('')
     setBusy(true)
+    holdRedirect(true)
     const { error } = await supabase.auth.signInWithPassword({ email, password })
-    setBusy(false)
     if (error) {
+      holdRedirect(false)
+      setBusy(false)
       setError(error.message === 'Invalid login credentials' ? 'Wrong email or password.' : error.message)
       return
     }
-    navigate(location.state?.from ?? '/', { replace: true })
+    setClockedIn(true)
   }
 
   return (
-    <AuthCard title="Welcome back" subtitle="Log in to see and share how you use AI at work.">
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <label className="block text-sm font-medium text-slate-700">
+    <PunchClock headline="Clock in, and see what AI saved you" clockedIn={clockedIn}
+      onDone={() => navigate(location.state?.from ?? '/', { replace: true })}>
+      <form onSubmit={handleSubmit} className="grid gap-3.5">
+        <h2>Log in</h2>
+        <label className="label">
           Email
-          <input type="email" required autoComplete="email" className={inputClass}
+          <input type="email" required autoComplete="email" className="input"
             value={email} onChange={(e) => setEmail(e.target.value)} />
         </label>
-        <label className="block text-sm font-medium text-slate-700">
+        <label className="label">
           Password
-          <input type="password" required autoComplete="current-password" className={inputClass}
+          <input type="password" required autoComplete="current-password" className="input"
             value={password} onChange={(e) => setPassword(e.target.value)} />
         </label>
         <ErrorMessage>{error}</ErrorMessage>
-        <button type="submit" disabled={busy} className={buttonClass}>
-          {busy ? 'Logging in…' : 'Log in'}
-        </button>
+        <button type="submit" disabled={busy} className="btn">{busy ? 'Logging in…' : 'Log in'}</button>
+        <p>No account yet? <Link to="/signup" className="link">Sign up</Link></p>
       </form>
-      <p className="mt-6 text-sm text-slate-500">
-        No account yet? <Link to="/signup" className="font-semibold text-brand-700 hover:text-brand-800">Sign up</Link>
-      </p>
-    </AuthCard>
+    </PunchClock>
   )
 }

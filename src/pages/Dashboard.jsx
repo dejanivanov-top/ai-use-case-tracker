@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react'
-import { ErrorMessage } from '../components/AuthCard'
-import KpiCard from '../components/dashboard/KpiCard'
-import PageHeader from '../components/PageHeader'
-import { inUse } from '../lib/dashboard'
+import ErrorMessage from '../components/ErrorMessage'
+import Loading from '../components/Loading'
 import HoursByDepartmentCard from '../components/dashboard/HoursByDepartmentCard'
 import StatusCountCard from '../components/dashboard/StatusCountCard'
 import TopToolsCard from '../components/dashboard/TopToolsCard'
 import TotalHoursCard from '../components/dashboard/TotalHoursCard'
+import { hoursByDepartment } from '../lib/dashboard'
 import { supabase } from '../lib/supabase'
 
 // Manager only. Loads every use case once; each card calculates its own number.
@@ -30,30 +29,24 @@ export default function Dashboard() {
     })
   }, [])
 
+  if (error) return <div className="wrap py-6"><ErrorMessage>Could not load the dashboard: {error}</ErrorMessage></div>
+  if (!useCases) return <Loading cards={2} />
+
+  const byDepartment = hoursByDepartment(useCases, departments)
+  const largest = byDepartment[0]?.value ?? 0 // sets how many hours one hole stands for
+
   return (
-    <div className="space-y-6">
-      <PageHeader eyebrow="Manager console" title="AI impact dashboard"
-        description="Hours saved, adoption and tools across all departments." />
-      <ErrorMessage>{error}</ErrorMessage>
-      {useCases === null && !error && <p className="text-slate-500">Loading…</p>}
-      {useCases && (
-        <>
-          {/* Headline numbers */}
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <TotalHoursCard useCases={useCases} />
-            <KpiCard title="Use cases logged" subtitle="All statuses" value={useCases.length} />
-            <KpiCard title="In use" subtitle="Approved and running" value={inUse(useCases).length} />
-            <KpiCard title="Adoption rate" subtitle="Share of use cases in use"
-              value={useCases.length ? Math.round((inUse(useCases).length / useCases.length) * 100) : 0} unit="%" />
-          </div>
-          {/* Breakdowns */}
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            <HoursByDepartmentCard useCases={useCases} departments={departments} />
-            <StatusCountCard useCases={useCases} />
-            <TopToolsCard useCases={useCases} />
-          </div>
-        </>
-      )}
-    </div>
+    <>
+      <div className="wrap hero">
+        <TotalHoursCard useCases={useCases} largest={largest} />
+        <HoursByDepartmentCard rows={byDepartment} largest={largest} />
+      </div>
+      <div className="band">
+        <div className="wrap band-cols">
+          <StatusCountCard useCases={useCases} />
+          <TopToolsCard useCases={useCases} />
+        </div>
+      </div>
+    </>
   )
 }
