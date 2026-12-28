@@ -97,14 +97,14 @@
   /* ---------- Review ---------- */
   .filters { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
   .filters .label { flex: 1 1 40%; min-width: 0; font-size: 1rem; }
-  .filters .input { margin-top: 4px; border-color: transparent; }
+  .filters .input { margin-top: 4px; border-color: transparent; padding-inline: 5px; }
   .split { display: grid; gap: 22px; padding-bottom: 20px; }
   .list { display: grid; align-content: start; gap: 7px; background: var(--t-field); }
-  .list-item { display: grid; width: 100%; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; border-radius: 5px; background: var(--t-soft); padding: 12px 16px; text-align: left; }
-  .list-item:hover { background: #fff; }
-  .list-item:focus-visible { outline-offset: -3px; }
-  .list-item[aria-current] { background: var(--t-ink); color: #fff; }
-  .list-item[aria-current]:focus-visible { outline-color: var(--t-accent); }
+  .review-item { display: grid; width: 100%; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; border-radius: 5px; background: var(--t-soft); padding: 12px 16px; text-align: left; }
+  .review-item:hover { background: #fff; }
+  .review-item:focus-visible { outline-offset: -3px; }
+  .review-item[aria-current] { background: var(--t-ink); color: #fff; }
+  .review-item[aria-current]:focus-visible { outline-color: var(--t-accent); }
   .detail { --pad: clamp(20px, 3vh, 38px); padding: var(--pad); }
   .detail h2 { padding-right: 20px; overflow-wrap: anywhere; }
   .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; margin-block: 14px; }
@@ -146,6 +146,8 @@
   }
   @media (min-width: 961px) {
     .clock-page { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 56px; }
+    .filters { flex-wrap: nowrap; }
+    .filters .label { flex: none; }
     .clock-box { margin-inline: -22px; }
     .form-card { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: clamp(28px, 4vw, 72px); }
     .form-side:nth-child(2) { grid-row: span 2; }

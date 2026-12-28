@@ -125,7 +125,7 @@ export default function Review() {
           <ul className="list">
             {useCases.map((u) => (
               <li key={u.id}>
-                <button type="button" className="list-item" aria-current={u.id === selected.id ? 'true' : undefined} onClick={() => select(u.id)}>
+                <button type="button" className="review-item" aria-current={u.id === selected.id ? 'true' : undefined} onClick={() => select(u.id)}>
                   <span className="min-w-0">
                     <span className="block text-lg font-semibold leading-tight [overflow-wrap:anywhere]">{u.title}</span>
                     <span className={u.id === selected.id ? 'text-[0.95rem]' : 'text-[0.95rem] text-muted'}>
@@ -198,13 +198,15 @@ function Detail({ useCase, imageUrl, draft, onDraft, onSaved, onBack }) {
         <Fact label="Category">{useCase.category ?? <em className="font-normal">Categorizing…</em>}</Fact>
         <Fact label="Added">{new Date(useCase.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</Fact>
       </dl>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <Holes hours={useCase.hours_saved_per_week} />
-        <strong>{hoursText(useCase.hours_saved_per_week)} a week</strong>
-      </div>
-      <div className="mt-3 flex flex-wrap items-start gap-4">
-        <p className="min-w-0 max-w-[65ch] flex-1 basis-60 whitespace-pre-line text-lg [overflow-wrap:anywhere]">{useCase.problem}</p>
-        <ImageThumb url={imageUrl} size="h-24 w-32" />
+      <div className="flex flex-wrap items-start gap-4">
+        <div className="min-w-0 max-w-[65ch] flex-1 basis-60">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <Holes hours={useCase.hours_saved_per_week} />
+            <strong>{hoursText(useCase.hours_saved_per_week)} a week</strong>
+          </div>
+          <p className="mt-3 whitespace-pre-line text-lg [overflow-wrap:anywhere]">{useCase.problem}</p>
+        </div>
+        <div className="ml-auto"><ImageThumb url={imageUrl} size="h-16 w-24 [@media(min-height:701px)]:h-24 [@media(min-height:701px)]:w-32" /></div>
       </div>
 
       <form onSubmit={handleSave} className="decide">
