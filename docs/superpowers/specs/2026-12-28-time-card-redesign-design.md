@@ -49,6 +49,7 @@ For the colours, Dejan chose to keep all three sets selectable instead of pickin
   - If log in fails, there is no stamp: the card stays and shows the error.
   - With reduced motion, the card is simply there, the holes stay still and the app opens without the delay.
   - On phones the headline comes first, then the clock and the card. The holes do not need a mouse to look right.
+  - Log in and Sign up fit a normal laptop screen (1366 x 650 inside the browser) without scrolling. Sign up shows its four fields two by two. On narrow phones the fields stack, and small phones may scroll.
   - The hole animation runs only while something is moving, so it does not drain the battery.
 - **My use cases:** a summary sentence replaces the three number boxes. Each use case is a card with title, tool, category, hours, holes, screenshot, manager comment, status stamp, Edit and Delete. Newest first.
 - **New and Edit use case:** same fields. Hours can be typed or set by clicking the holes; typing still allows half hours. Edit also shows the status and manager comment, read-only.
