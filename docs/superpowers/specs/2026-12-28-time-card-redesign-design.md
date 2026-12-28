@@ -54,6 +54,17 @@ For the themes, Dejan chose to keep all three selectable instead of picking one.
 - **Review:** the three filters, a compact list on the left (newest first) and the selected use case on the right with its screenshot, status stamps, comment and Save. On small screens the details open from the list, with a way back. Unsaved changes are kept when moving between use cases or when the list refreshes itself.
 - **Dashboard:** total hours saved is the headline, next to holes per department. Below: use cases per status and most used AI tools. The separate "In use" and "Adoption rate" boxes go away: the first repeats the status count, and the second is not in the spec. (Claude's call)
 
+## Screen sizes
+
+Pages fit the screen without scrolling where they can. Where there is too much content, they scroll instead of being squeezed.
+
+- Sizes follow both the width and the height of the screen, and content uses up to 1560 px of width.
+- With the sample data, every page fits from 1366 x 650 (a normal laptop, inside the browser) upwards.
+- **My use cases:** as many cards per row as fit. More use cases mean scrolling.
+- **New and Edit:** two columns from 961 px wide, one column below that.
+- **Review:** from 961 px wide and 600 px high the page fills the screen. The list scrolls by itself, and status, comment and Save stay in view even when the text is long.
+- **Tablets and phones:** one column, normal scrolling. Nothing ever scrolls sideways, down to 360 px wide.
+
 ## Hole background
 
 - Every page has a grid of holes behind its content. Holes near the mouse fill with the theme's accent colour, then fade.
@@ -75,7 +86,7 @@ For the themes, Dejan chose to keep all three selectable instead of picking one.
 ## Checking it
 
 - Tests for the hole calculation and for remembering the theme, plus the existing tests, lint and build.
-- Every page checked as employee and as manager, in all three themes, at desktop and phone width.
+- Every page checked as employee and as manager, in all three themes, at 1366 x 650, 1920 x 950, 820 x 1180, 390 x 760 and 360 x 640.
 - Text contrast of at least 4.5:1 in all three themes.
 
 ## Also updated
@@ -84,4 +95,4 @@ For the themes, Dejan chose to keep all three selectable instead of picking one.
 
 ## Left to the builder
 
-File structure, exact spacing, and how small screens return from details to the list. The mockup shown to Dejan is the visual reference.
+File structure, exact spacing, and how small screens return from details to the list. The visual reference is `2026-12-28-time-card-redesign-mockup.html` in this folder.
