@@ -132,6 +132,7 @@ Both must fail. Repeat the checks after every change to the database rules.
 - `src/pages/`: one file per page. `src/components/`: shared pieces such as the header/footer `Layout`.
 - `src/index.css`: the theme colours and the shared looks (card, stamp, holes, buttons). Use the theme colours (`text-ink`, `bg-field`, `bg-accent`…), never fixed ones.
 - `src/lib/themes.js` (themes; `index.html` repeats the ids to avoid a flash) and `src/lib/holes.js` (hole calculations). Both are tested, including text contrast in every theme.
+- `src/lib/pageCache.js`: remembers what each list page last showed (in memory, per user, emptied on log out), so switching pages is instant while new data loads.
 - `src/components/HoleBackground.jsx`: the holes behind every page. Put `data-clear` on text that sits directly on the background, so no holes are drawn behind it.
 - `public/_redirects` (`/* /index.html 200`): tells Netlify to send every URL to the app, so refreshing a page doesn't give a 404.
 - `netlify.toml`: Netlify build settings (`npm run build`, publish `dist`, Node 22).

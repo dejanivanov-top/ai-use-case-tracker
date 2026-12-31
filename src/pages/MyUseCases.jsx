@@ -12,20 +12,27 @@ import { inUse, totalHoursSaved } from '../lib/dashboard'
 import { hoursText } from '../lib/holes'
 import { deleteImage } from '../lib/images'
 import { useCategoryRecheck, useImageUrls } from '../lib/listHooks'
+import { recall, remember } from '../lib/pageCache'
 import { supabase } from '../lib/supabase'
 
 export default function MyUseCases() {
   const { user } = useAuth()
-  const [useCases, setUseCases] = useState(null)
+  const [useCases, setUseCases] = useState(() => recall(user.id, 'mine'))
   const [error, setError] = useState('')
   const [toDelete, setToDelete] = useState(null) // the use case the dialog asks about
   const [deleting, setDeleting] = useState(false)
   const heading = useRef(null)
+  const changes = useRef(0) // goes up on every delete, so an older answer cannot bring the card back
   const imageUrls = useImageUrls(useCases)
   // Reloads the list every few seconds while a category is still on its way.
   const recheck = useCategoryRecheck(useCases)
 
   useEffect(() => {
+    if (useCases) remember(user.id, 'mine', useCases)
+  }, [user.id, useCases])
+
+  useEffect(() => {
+    const before = changes.current
     // Only this user's own rows. (Managers can read everyone's, so we filter here too.)
     supabase
       .from('use_cases')
@@ -33,6 +40,7 @@ export default function MyUseCases() {
       .eq('user_id', user.id)
       .order('created_at', { ascending: false })
       .then(({ data, error }) => {
+        if (before !== changes.current) return
         if (error) return setError(error.message)
         setUseCases(data)
       })
@@ -50,6 +58,7 @@ export default function MyUseCases() {
       setError('Could not delete: ' + (error?.message ?? NO_ROW_MESSAGE))
       return
     }
+    changes.current += 1
     setUseCases((list) => list.filter((u) => u.id !== useCase.id))
     heading.current?.focus() // the card with the Delete button is gone
     // Then remove the screenshot file (the database cannot delete storage files itself).
@@ -74,7 +83,7 @@ export default function MyUseCases() {
       </div>
 
       {error && <div className="wrap pb-5"><ErrorMessage>{error}</ErrorMessage></div>}
-      {useCases === null && !error && <Loading cards={3} />}
+      {useCases === null && !error && <Loading cards={3} underHeading />}
 
       {useCases?.length === 0 && (
         <div className="wrap pb-10">

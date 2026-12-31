@@ -13,7 +13,7 @@ export default function HoleBackground() {
 
   useEffect(() => {
     const canvas = canvasRef.current
-    const main = canvas.parentElement
+    const main = canvas.closest('main')
     const ctx = canvas.getContext('2d')
     const rings = document.createElement('canvas') // the empty holes, drawn once per layout
     const moving = window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)')
@@ -155,5 +155,10 @@ export default function HoleBackground() {
     }
   }, [])
 
-  return <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 w-full" />
+  // The frame cuts the canvas off, so a canvas still sized for the previous page never adds a scrollbar.
+  return (
+    <div aria-hidden="true" className="hole-background pointer-events-none absolute inset-0 overflow-hidden">
+      <canvas ref={canvasRef} className="absolute inset-x-0 top-0 w-full" />
+    </div>
+  )
 }

@@ -1,4 +1,5 @@
-import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { useLayoutEffect } from 'react'
+import { Link, NavLink, Outlet, useLocation, useNavigate, useNavigationType } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
 import HoleBackground from './HoleBackground'
 import ThemePicker from './ThemePicker'
@@ -10,6 +11,12 @@ export default function Layout() {
   const { user, profile, isManager, signOut } = useAuth()
   const navigate = useNavigate()
   const { pathname } = useLocation()
+  // A new page starts at the top. Back and Forward (POP) keep the browser's own position.
+  const navigationType = useNavigationType()
+  useLayoutEffect(() => {
+    if (navigationType !== 'POP') window.scrollTo(0, 0)
+  }, [pathname, navigationType])
+
   // Log in and Sign up keep the plain header while the card is being stamped.
   const showNav = user && !['/login', '/signup'].includes(pathname)
 
