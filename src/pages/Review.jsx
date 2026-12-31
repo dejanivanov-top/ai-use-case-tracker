@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useAuth } from '../auth/AuthProvider'
 import ErrorMessage from '../components/ErrorMessage'
 import Holes from '../components/Holes'
 import ImageThumb from '../components/ImageThumb'
@@ -6,6 +7,7 @@ import Loading from '../components/Loading'
 import { CATEGORIES, NO_ROW_MESSAGE, STATUS_COLORS, STATUSES } from '../lib/constants'
 import { hoursText } from '../lib/holes'
 import { useCategoryRecheck, useImageUrls } from '../lib/listHooks'
+import { recall, remember } from '../lib/pageCache'
 import { supabase } from '../lib/supabase'
 import { startWave } from '../lib/wave'
 
@@ -22,8 +24,9 @@ function isChanged(useCase, draft) {
 // Manager only: every use case from every employee, with filters,
 // and a way to change status and write a short comment.
 export default function Review() {
-  const [useCases, setUseCases] = useState(null)
-  const [departments, setDepartments] = useState([])
+  const { user } = useAuth()
+  const [useCases, setUseCases] = useState(() => recall(user.id, 'review'))
+  const [departments, setDepartments] = useState(() => recall(user.id, 'departments') ?? [])
   const [statusFilter, setStatusFilter] = useState('')
   const [departmentFilter, setDepartmentFilter] = useState('')
   const [categoryFilter, setCategoryFilter] = useState('')
@@ -34,18 +37,24 @@ export default function Review() {
   // survive opening another use case, filtering, and the list reloading itself.
   const [drafts, setDrafts] = useState({})
   const split = useRef(null)
+  const saves = useRef(0) // goes up on every save, so an older answer cannot undo it on screen
   const imageUrls = useImageUrls(useCases)
   // Reloads the list every few seconds while a category is still on its way.
   const recheck = useCategoryRecheck(useCases)
 
   useEffect(() => {
     supabase.from('departments').select('id, name').order('name')
-      .then(({ data }) => setDepartments(data ?? []))
-  }, [])
+      .then(({ data }) => {
+        if (!data) return
+        setDepartments(data)
+        remember(user.id, 'departments', data)
+      })
+  }, [user.id])
 
   useEffect(() => {
     // Ignore answers that arrive after the filters have changed again.
     let ignore = false
+    const before = saves.current
     let query = supabase
       .from('use_cases')
       .select(`id, title, problem, ai_tool, category, hours_saved_per_week, status, manager_comment, image_path, created_at,
@@ -55,15 +64,17 @@ export default function Review() {
     if (departmentFilter) query = query.eq('department_id', departmentFilter)
     if (categoryFilter) query = query.eq('category', categoryFilter)
     query.then(({ data, error }) => {
-      if (ignore) return
+      if (ignore || before !== saves.current) return
       if (error) setError(error.message)
       else {
         setError('')
         setUseCases(data)
+        // Only the full list is remembered, because the page always opens without filters.
+        if (!statusFilter && !departmentFilter && !categoryFilter) remember(user.id, 'review', data)
       }
     })
     return () => { ignore = true }
-  }, [statusFilter, departmentFilter, categoryFilter, recheck])
+  }, [user.id, statusFilter, departmentFilter, categoryFilter, recheck])
 
   const selected = useCases?.find((u) => u.id === selectedId) ?? useCases?.[0]
 
@@ -89,7 +100,11 @@ export default function Review() {
   }
 
   function handleSaved(id, changes, savedDraft) {
-    setUseCases((list) => list.map((u) => (u.id === id ? { ...u, ...changes } : u)))
+    const update = (list) => list.map((u) => (u.id === id ? { ...u, ...changes } : u))
+    saves.current += 1
+    setUseCases(update)
+    const full = recall(user.id, 'review')
+    if (full) remember(user.id, 'review', update(full))
     // Keep anything typed while the save was on its way.
     setDrafts((all) => (all[id] === savedDraft ? { ...all, [id]: undefined } : all))
   }
@@ -115,7 +130,7 @@ export default function Review() {
       </div>
 
       {error && <div className="wrap pb-5"><ErrorMessage>Could not load the use cases: {error}</ErrorMessage></div>}
-      {useCases === null && !error && <Loading cards={2} />}
+      {useCases === null && !error && <Loading cards={2} underHeading />}
       {useCases?.length === 0 && (
         <div className="wrap pb-10"><p className="card max-w-xl p-8">No use cases match these filters. Try choosing “All” in one of them.</p></div>
       )}
@@ -227,7 +242,8 @@ function Detail({ useCase, imageUrl, draft, onDraft, onSaved, onBack }) {
             value={fields.comment} onChange={(e) => onDraft({ ...fields, comment: e.target.value })} />
         </label>
         <button type="submit" disabled={busy || !changed} className="btn">{busy ? 'Saving…' : saved && !changed ? 'Saved' : 'Save'}</button>
-        <span role="status" className="sr-only">{saved && !changed ? 'Saved' : ''}</span>
+        {/* top-0: at the bottom edge this hidden text made the card 1px too tall, which showed a scrollbar */}
+        <span role="status" className="sr-only top-0">{saved && !changed ? 'Saved' : ''}</span>
         {error && <div className="col-span-full"><ErrorMessage>{error}</ErrorMessage></div>}
       </form>
     </article>

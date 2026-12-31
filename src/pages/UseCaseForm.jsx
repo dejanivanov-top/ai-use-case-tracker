@@ -9,6 +9,7 @@ import StatusBadge from '../components/StatusBadge'
 import { AI_TOOLS, NO_ROW_MESSAGE } from '../lib/constants'
 import { checkImage, MAX_IMAGE_MB } from '../lib/imageRules'
 import { deleteImage, signedUrls, uploadImage } from '../lib/images'
+import { forget } from '../lib/pageCache'
 import { supabase } from '../lib/supabase'
 
 // Used for both "New use case" (/use-cases/new) and "Edit" (/use-cases/:id/edit).
@@ -173,6 +174,7 @@ export default function UseCaseForm() {
       setError('Could not save: ' + (error?.message ?? NO_ROW_MESSAGE))
       return
     }
+    forget(user.id, 'mine') // the remembered list is out of date now
     try {
       await saveImage(data.id)
     } catch (e) {
@@ -185,8 +187,6 @@ export default function UseCaseForm() {
     setBusy(false)
     navigate('/', { replace: true })
   }
-
-  if (loading) return <Loading />
 
   const shownImage = newFile ? previewUrl : removeImage ? null : imageUrl
 
@@ -205,7 +205,8 @@ export default function UseCaseForm() {
         )}
       </div>
 
-      <div className="wrap">
+      {loading && <Loading underHeading />}
+      {!loading && <div className="wrap">
         {isEdit && !review ? (
           <div className="space-y-4 pb-10">
             <ErrorMessage>{error}</ErrorMessage>
@@ -278,7 +279,7 @@ export default function UseCaseForm() {
             </div>
           </form>
         )}
-      </div>
+      </div>}
     </>
   )
 }

@@ -1,7 +1,8 @@
 // Empty cards that hold the place while the data loads.
-export default function Loading({ cards = 1 }) {
+// Set underHeading when the page heading is already there, so the cards sit where the real ones will.
+export default function Loading({ cards = 1, underHeading = false }) {
   return (
-    <div className="wrap py-6" role="status">
+    <div className={underHeading ? 'wrap loading' : 'wrap loading pt-6'} role="status">
       <span className="sr-only">Loading…</span>
       <div className="card-grid" aria-hidden="true">
         {Array.from({ length: cards }, (_, i) => (

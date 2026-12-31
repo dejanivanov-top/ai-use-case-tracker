@@ -1,18 +1,19 @@
 import { useEffect, useState } from 'react'
+import { useAuth } from '../auth/AuthProvider'
 import ErrorMessage from '../components/ErrorMessage'
-import Loading from '../components/Loading'
 import HoursByDepartmentCard from '../components/dashboard/HoursByDepartmentCard'
 import StatusCountCard from '../components/dashboard/StatusCountCard'
 import TopToolsCard from '../components/dashboard/TopToolsCard'
 import TotalHoursCard from '../components/dashboard/TotalHoursCard'
 import { hoursByDepartment } from '../lib/dashboard'
+import { recall, remember } from '../lib/pageCache'
 import { supabase } from '../lib/supabase'
 
 // Manager only. Loads every use case once; each card calculates its own number.
 // To add a card, follow .claude/skills/new-dashboard-card/SKILL.md
 export default function Dashboard() {
-  const [useCases, setUseCases] = useState(null)
-  const [departments, setDepartments] = useState([])
+  const { user } = useAuth()
+  const [data, setData] = useState(() => recall(user.id, 'dashboard'))
   const [error, setError] = useState('')
 
   useEffect(() => {
@@ -24,13 +25,16 @@ export default function Dashboard() {
         setError((uc.error ?? dep.error).message)
         return
       }
-      setUseCases(uc.data)
-      setDepartments(dep.data)
+      const loaded = { useCases: uc.data, departments: dep.data }
+      setData(loaded)
+      remember(user.id, 'dashboard', loaded)
     })
-  }, [])
+  }, [user.id])
 
   if (error) return <div className="wrap py-6"><ErrorMessage>Could not load the dashboard: {error}</ErrorMessage></div>
-  if (!useCases) return <Loading cards={2} />
+  if (!data) return <DashboardLoading />
+
+  const { useCases, departments } = data
 
   const byDepartment = hoursByDepartment(useCases, departments)
   const largest = byDepartment[0]?.value ?? 0 // sets how many hours one hole stands for
@@ -47,6 +51,20 @@ export default function Dashboard() {
           <TopToolsCard useCases={useCases} />
         </div>
       </div>
+    </>
+  )
+}
+
+// The same shape as the real page, so nothing moves when the numbers arrive.
+function DashboardLoading() {
+  return (
+    <>
+      <div className="wrap hero loading" role="status">
+        <span className="sr-only">Loading…</span>
+        <div className="h-40" />
+        <div className="card hero-card h-[42vh] motion-safe:animate-pulse" aria-hidden="true" />
+      </div>
+      <div className="band min-h-[30vh]" aria-hidden="true" />
     </>
   )
 }

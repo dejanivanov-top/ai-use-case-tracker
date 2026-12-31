@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react'
+import { forgetAll } from '../lib/pageCache'
 import { supabase } from '../lib/supabase'
 
 const AuthContext = createContext(null)
@@ -26,7 +27,10 @@ export function AuthProvider({ children }) {
     // Forget the previous user's profile straight away, so their role never carries over.
     setProfile(null)
     setProfileError('')
-    if (!userId) return
+    if (!userId) {
+      forgetAll()
+      return
+    }
     // Ignore a slow answer for a user who is no longer logged in.
     let ignore = false
     supabase
